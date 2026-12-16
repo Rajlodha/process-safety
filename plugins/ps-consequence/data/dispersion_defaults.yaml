@@ -1,0 +1,16 @@
+# Dispersion / flash fire defaults (tagged 'default' in all outputs)
+ambient:
+  T_C: {value: 20.0, source: "Author default - ambient air temperature"}
+  RH_pct: {value: 70.0, source: "Author default - relative humidity"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+weather:
+  stability: {value: D, source: "Author default - Pasquill class D (neutral); run F 2 m/s as the second weather case"}
+  wind_speed_m_s: {value: 5.0, source: "Author default - wind speed at 10 m"}
+  from_deg: {value: null, source: "Default: wind blowing along the release direction"}
+  surface: {value: rural, source: "Briggs open-country sigmas"}
+lfl_fractions: {value: [1.0, 0.5], source: "Default LFL and 1/2 LFL (add 0.6, 0.2 or others on request)"}
+flash_fire:
+  envelope_lfl_fraction: {value: 1.0, source: "Flash-fire fatality envelope = LFL contour (100 % inside, 0 outside)"}
+evaluation_height_m: {value: null, source: "Default: release height"}
+time_series:
+  max_points: {value: 40, source: "Author default - evaluation points"}

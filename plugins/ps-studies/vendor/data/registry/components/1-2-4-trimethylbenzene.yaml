@@ -1,0 +1,69 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: 1-2-4-trimethylbenzene
+name: 1,2,4-Trimethylbenzene
+cas: 95-63-6
+formula: C9H12
+family: aromatic
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- 124-MBenzene
+- 1,2,4-Trimethylbenzene
+- Pseudocumene
+- 1,2,4-TRIMETHYLBENZENE
+thermo_key: 95-63-6
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 120.1916
+  tb_K: 442.55
+  tc_K: 649.1
+  pc_Pa: 3232000.0
+  omega: 0.3771
+flammability:
+  lfl_vol_pct:
+    value: 0.9
+    source: wikidata
+    quality: secondary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 6.4
+    source: wikidata
+    quality: secondary
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: 44.5
+    source: serat-2017
+    quality: secondary
+    via: chemicals-1.5.2
+  lhv_MJ_kg:
+    value: 41.42
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/124-trimethylbenzene-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [180, 180, 140, 90, 45]
+    aegl2: [460, 460, 360, 230, 150]
+    aegl3: [null, null, null, null, null]
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

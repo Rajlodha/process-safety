@@ -1,0 +1,8 @@
+study_id: DP-V101
+title: V-101 production separator - depressurisation check, API 521 empirical fire (example)
+fluid: {preset: rich_associated_gas}
+vessel: {tag: V-101, orientation: horizontal, id_m: 2.5, length_tt_m: 8.0, level_pct: 50, design_pressure_barg: 85, elevation_m: 1.0, mdmt_C: -46}
+operating: {P_barg: 70, T_C: 40}
+fire: {mode: empirical, F: 1.0}
+blowdown: {size_orifice: true, opens_s: 30}
+flare: {stack_height_m: 20, wind_speed_m_s: 8.9}

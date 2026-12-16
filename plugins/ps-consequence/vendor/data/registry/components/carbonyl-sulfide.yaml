@@ -1,0 +1,72 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: carbonyl-sulfide
+name: Carbonyl sulfide
+cas: 463-58-1
+formula: COS
+family: sulfur_compound
+flags:
+  flammable: true
+  toxic: true
+  inert: false
+aliases:
+- COS
+- Carbonyl sulfide
+- Carbonyl sulphide
+- CARBONYL-SULFIDE
+thermo_key: 463-58-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 60.0751
+  tb_K: 222.989
+  tc_K: 378.77
+  pc_Pa: 6370000.0
+  omega: 0.0978
+flammability:
+  lfl_vol_pct:
+    value: 6.5
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 28.5
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 209.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 9.126
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  aegl_ppm:
+    status: interim
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/carbonyl-sulfide-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [null, null, null, null, null]
+    aegl2: [69, 69, 55, 34, 23]
+    aegl3: [190, 190, 150, 95, 48]
+    note: Interim values (05/16/08).
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

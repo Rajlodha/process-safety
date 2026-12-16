@@ -1,0 +1,20 @@
+case_id: ST-001
+title: Sour gas export line, 70 barg
+fluid:
+  basis: mole
+  source: Walkthrough sour gas (illustrative)
+  composition: {N2: 1, CO2: 3, H2S: 2, H2O: 0.5, C1: 80, C2: 7, C3: 4, iC4: 1, nC4: 1, n-Hexane: 0.5}
+conditions: {P_barg: 70, T_C: 40}
+inventory: {volume_m3: 15}
+release:
+  pipe_id_mm: 150
+  location: pipe
+  orientation: horizontal
+  elevation_m: 1.0
+isolation:
+  esd_s: 30
+  bdv: {orifice_mm: 50, delay_after_esd_s: 30}
+options:
+  representative:
+    - {at_s: 0}
+    - {from_s: 0, to_s: 20}

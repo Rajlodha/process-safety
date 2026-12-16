@@ -1,0 +1,63 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: methylcyclopentane
+name: Methylcyclopentane
+cas: 96-37-7
+formula: C6H12
+family: naphthene
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- Mcyclopentan
+- Methylcyclopentane
+- MCP
+- METHYLCYCLOPENTANE
+thermo_key: 96-37-7
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 84.1595
+  tb_K: 344.95
+  tc_K: 553.8
+  pc_Pa: 4080000.0
+  omega: 0.239
+flammability:
+  lfl_vol_pct:
+    value: 1.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 8.4
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 258.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: -10.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  lhv_MJ_kg:
+    value: 44.03
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

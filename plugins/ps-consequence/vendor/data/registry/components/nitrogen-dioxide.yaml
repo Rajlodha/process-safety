@@ -1,0 +1,72 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: nitrogen-dioxide
+name: Nitrogen dioxide
+cas: 10102-44-0
+formula: NO2
+family: toxic_gas
+flags:
+  flammable: false
+  toxic: true
+  inert: false
+aliases:
+- NO2
+- Nitrogen dioxide
+- NITROGEN-DIOXIDE
+thermo_key: 10102-44-0
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 46.0055
+  tb_K: 294.3
+  tc_K: 431.0
+  pc_Pa: 10132500.0
+  omega: 0.8555
+toxicity:
+  idlh_ppm:
+    value: 20
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/10102440.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/nitrogen-dioxide-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [0.5, 0.5, 0.5, 0.5, 0.5]
+    aegl2: [20, 15, 12, 8.2, 6.7]
+    aegl3: [34, 25, 20, 14, 11]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 2
+    slot_dtl: 96000.0
+    slod_dtl: 624000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -7.76
+    b: 0.5
+    n: 3.99
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-05-04'
+    url: https://www.rivm.nl/stikstofdioxide
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: hse-derived
+    a: -11.58432
+    b: 1.2428385
+    n: 2
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

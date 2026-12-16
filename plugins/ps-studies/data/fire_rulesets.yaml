@@ -1,0 +1,68 @@
+# Fire heat-load and acceptance rule sets for ps-studies (analytical fire mode).
+# Incident heat flux q_inc is converted to an equivalent flame temperature T_f from
+#   q_inc = eps_f * sigma * T_f^4 + h_f * (T_f - T_amb)          (Scandpower 2004 App. A eq. 5, T_amb = 293.15 K)
+# and the wall absorbs  q_net = alpha_s*eps_f*sigma*T_f^4 + h_f*(T_f - T_s) - eps_s*sigma*T_s^4   (eq. 7)
+# status per value: verified | transcribed | unverified (see materials.yaml for meaning).
+
+api521:
+  name: "API Standard 521 (7th ed., 2020) - Annex A analytical fire method"
+  default: true
+  status: unverified
+  status_note: >-
+    API 521 is not freely available to this tool. The heat-flux table used here is the one reproduced
+    by Andreasen et al. (2018, Safety 4(1) 11) from API 521 (6th ed.), which is numerically identical to
+    Scandpower 2004 Table 4.1. Emissivity / absorptivity / convective coefficients are taken equal to
+    Scandpower App. A. Confirm against your licensed API 521 Annex A before relying on this rule set.
+  surface: {alpha_s: 0.85, eps_s: 0.85}
+  fires:
+    jet_large: {label: "Jet fire, release > 2 kg/s", peak_kW_m2: 350, background_kW_m2: 100, eps_f: 1.0, h_f: 100}
+    jet_small: {label: "Jet fire, 0.1 - 2 kg/s",     peak_kW_m2: 250, background_kW_m2: 0,   eps_f: 1.0, h_f: 100}
+    pool:      {label: "Pool fire",                   peak_kW_m2: 150, background_kW_m2: 100, eps_f: 1.0, h_f: 30}
+  empirical:
+    note: "API 521 empirical wetted-area equation Q = C1 F A_w^0.82 (SI: 43.2 kW adequate drainage, 70.9 kW without; A_w in m2) - optional heat input to the liquid for P(t)."
+    status: transcribed
+    C1_kW: {adequate_drainage: 43.2, no_drainage: 70.9}
+  acceptance:
+    depressuring: {target_barg: 6.9, target_fraction_of_design: 0.5, time_min: 15, rule: "min(target_barg, fraction x design gauge) within time_min of BDV opening",
+                   source: "API 521 4.6.6 (as cited by Rodrigues et al., Hydrocarbon Processing Feb 2024); status transcribed"}
+    rupture: {criterion: "von Mises membrane stress < ATS(T) during the fire", source: "API 521 7th ed. Annex A (stress check); status unverified"}
+
+scandpower:
+  name: "Scandpower (2004) Guidelines for the protection of pressurised systems exposed to fire, v2"
+  status: verified
+  status_note: "Table 4.1, 4.7 and 5.3 read from the guideline text; App. A coefficients cross-checked against HydDown (MIT) and the Table 4.1 fluxes (back-calculated T_f reproduces the fluxes within 0.5 kW/m2)."
+  surface: {alpha_s: 0.85, eps_s: 0.85}
+  fires:
+    jet_large: {label: "Jet fire, leak > 2 kg/s (Case 1)",   peak_kW_m2: 350, background_kW_m2: 100, eps_f: 1.0, h_f: 100}
+    jet_small: {label: "Jet fire, leak > 0.1 kg/s (Case 2)", peak_kW_m2: 250, background_kW_m2: 0,   eps_f: 1.0, h_f: 100}
+    pool:      {label: "Pool fire",                          peak_kW_m2: 150, background_kW_m2: 100, eps_f: 1.0, h_f: 30}
+  acceptance:
+    depressuring: {target_barg: 7.0, time_min: 8, rule: "initial orifice sizing: 7 barg in 8 min under the global load (5.3)"}
+    rupture_unacceptable_if:   # 4.7 - any one condition makes a rupture unacceptable
+      total_hc_kg: 4000
+      gas_kg: 1000
+      vessel_pressure_barg: 4.5
+      pipe_pressure_barg: 20.0
+      time_to_rupture_min: 3.0
+    exemption_gas_below_kg: 100
+
+norsok_s001:
+  name: "NORSOK S-001 Technical safety - process fire heat loads"
+  status: unverified
+  status_note: >-
+    The NORSOK S-001 table could not be read at build time. Values below are the widely used
+    process-fire loads (identical to Scandpower Table 4.1) believed to be adopted in NORSOK S-001 Ed. 4/5;
+    the regulations (Facilities Regs. s.29, guideline) point to NORSOK S-001 5.6.3.4 for 'unacceptable
+    rupture'. Confirm the edition, table and values against your licensed NORSOK S-001.
+    The older NORSOK S-001 (rev. 3) loads quoted by Berge & Olstad (OMAE 2005) are also offered: pool fire
+    150 initial / 100 average, enclosed (ventilation-controlled) pool fire 200 / 130, jet fire 250 kW/m2.
+  surface: {alpha_s: 0.85, eps_s: 0.85}
+  fires:
+    jet_large: {label: "Jet fire, leak > 2 kg/s", peak_kW_m2: 350, background_kW_m2: 100, eps_f: 1.0, h_f: 100}
+    jet_small: {label: "Jet fire, 0.1 - 2 kg/s",  peak_kW_m2: 250, background_kW_m2: 0,   eps_f: 1.0, h_f: 100}
+    pool:      {label: "Pool fire",               peak_kW_m2: 150, background_kW_m2: 100, eps_f: 1.0, h_f: 30}
+    pool_enclosed_rev3: {label: "Enclosed pool fire (S-001 rev.3 via OMAE 2005)", peak_kW_m2: 200, background_kW_m2: 130, eps_f: 1.0, h_f: 30}
+  acceptance:
+    rupture_unacceptable_if: {total_hc_kg: 4000, gas_kg: 1000, vessel_pressure_barg: 4.5, pipe_pressure_barg: 20.0, time_to_rupture_min: 3.0}
+    exemption_gas_below_kg: 100
+    note: "Rupture acceptance taken equal to Scandpower 4.7 (unverified for NORSOK)."

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jet Fire Report</title>
+<style>
+/*__CSS__*/
+.kpis{grid-template-columns:repeat(5,1fr)}
+.chart.sq{height:520px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="hero-top">
+  <div><div class="eyebrow">Process Safety · Jet Fire</div><h1 id="title">Jet Fire</h1><div class="sub" id="subtitle"></div><div class="badges" id="badges"></div></div>
+  <div class="actions"><button class="btn" id="bTheme" type="button">Toggle theme</button><button class="btn" id="bGeo" type="button">Contours GeoJSON</button>
+  <button class="btn" id="bKml" type="button">Contours KML</button><button class="btn" id="bCsv" type="button">Time series CSV</button>
+  <button class="btn" id="bJson" type="button">Results JSON</button><button class="btn" id="bPrint" type="button">Print / PDF</button></div>
+</div></div></header>
+<div class="wrap"><section class="kpis" id="kpis"></section></div>
+<nav class="controls"><div class="wrap">
+  <div class="cg"><span class="lab">Hole</span><select id="selHole"></select></div>
+  <div class="cg"><span class="lab">Case</span><select id="selCase"></select></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Flux axis</span><div class="seg" id="segY"><button type="button" data-v="log" aria-pressed="true">Log</button><button type="button" data-v="linear" aria-pressed="false">Linear</button></div></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Grid</span><button class="tog" id="gMaj" aria-pressed="true" type="button"><span class="sw"></span>Major</button><button class="tog" id="gMin" aria-pressed="true" type="button"><span class="sw"></span>Minor</button></div>
+</div></nav>
+<main><div class="wrap">
+  <section class="card full"><h2>Distances to radiation levels</h2><p class="desc" id="distDesc"></p><div class="scroll"><table id="tDist"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Radiation vs distance</h2><p class="desc" id="profDesc"></p><div class="chart" id="cProf"></div></section>
+    <section class="card"><h2>Flame shape (side view)</h2><p class="desc">Frustum in the vertical plane through the flame axis; dashed line = receptor height.</p><div class="chart" id="cSide"></div></section>
+  </div>
+  <section class="card full"><h2>Plan view - radiation contours</h2><p class="desc" id="planDesc"></p><div class="chart sq" id="cPlan"></div></section>
+  <section class="card full"><h2>Chamberlain vs API 521</h2><p class="desc" id="apiDesc"></p><div class="scroll"><table id="tApi"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Radiation at the reporting distances</h2><p class="desc" id="atdDesc"></p><div class="scroll"><table id="tAtD"></table></div></section>
+    <section class="card"><h2>Receptors</h2><p class="desc" id="recDesc"></p><div class="scroll"><table id="tRec"></table></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Fire over time</h2><p class="desc">Flame length and surface emissive power as the release decays.</p><div class="chart" id="cTime"></div></section>
+    <section class="card"><h2>Radiation over time</h2><p class="desc">Flux at the reporting distances and receptors; shaded band = exposure window.</p><div class="chart" id="cTq"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Flame geometry</h2><div class="scroll"><table id="tGeo"></table></div></section>
+    <section class="card"><h2>Distance to each level over time</h2><p class="desc">Downstream distance from the release point.</p><div class="chart" id="cReach"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Quality checks</h2><ul class="qa" id="qa"></ul><h2 style="margin-top:14px">Warnings</h2><ul class="plain" id="warn"></ul></section>
+    <section class="card"><h2>Inputs and defaults</h2><div class="scroll"><table id="tIn"></table></div></section>
+  </div>
+  <section class="card full"><h2>Method and assumptions</h2><ul class="plain" id="ass"></ul></section>
+</div></main>
+<footer><div class="wrap"><div id="foot"></div><div>Deterministic output · identical input gives identical file</div></div></footer>
+<script>/*__PLOTLY__*/</script>
+<script>
+const D=/*__DATA__*/;
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const H=D.holes,I=D.inputs,TH=[...I.thresholds_kW_m2].sort((a,b)=>a-b);
+const st={hole:Math.min(1,H.length-1),cs:0,ylog:true,maj:true,min:true};
+const f=(v,d=1)=>v==null||!isFinite(v)?"–":Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const g=v=>v==null?"–":(v>=100?f(v,0):v>=10?f(v,1):v>=0.1?f(v,2):Number(v).toExponential(1));
+const pc=v=>v==null?"–":(v<0.001?"<0.1%":f(100*v,1)+"%");
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==="html"?e.innerHTML=y:e.setAttribute(x,y);k.forEach(c=>e.append(c));return e};
+const SER=["--s1","--s2","--s3","--s4","--s5","--s6"];
+const TC=["--s3","--s4","--s2","--crit","--ink"];const tcol=i=>css(TC[Math.min(i,TC.length-1)]);
+const C=()=>H[st.hole].cases[Math.min(st.cs,H[st.hole].cases.length-1)];
+function table(T,cols,rows,num){T.replaceChildren();T.append(el("thead",{},el("tr",{},...cols.map((c,i)=>el("th",{class:num(i)?"num":""},c)))));const tb=el("tbody");
+ rows.forEach(r=>tb.append(el("tr",{},...r.map((v,i)=>el("td",{class:num(i)?"num":""},v)))));T.append(tb);}
+function hero(){const m=D.meta;$("#title").textContent=`Jet fire ${m.jetfire_id}`;
+ $("#subtitle").textContent=`${m.title||""} · source term ${m.source_term.case_id} · ${D.release.orientation}, ${f(D.release.elevation_m,1)} m above grade`;
+ const b=$("#badges");[["Fuel LHV",`${f(D.fuel.LHV_MJ_kg,1)} MJ/kg`],["Wind",`${f(I.wind.speed_m_s,1)} m/s, ${D.environment.wind}`],["Ambient",`${f(I.ambient.T_C,1)} °C, RH ${f(I.ambient.RH_pct,0)}%`],
+  ["Receptor",`${f(I.receptor.height_m,1)} m, ${I.receptor.orientation}`],...(m.rainout?[["Rainout",m.rainout.rainout_id]]:[]),...(m.source_term.fluid_preset?[["PRESET fluid",m.source_term.fluid_preset]]:[]),["Engine",m.engine]]
+  .forEach(([k,v])=>b.append(el("span",{class:"badge"},`${k}: ${v}`)));}
+function kpis(){const K=$("#kpis");K.replaceChildren();const h=H[st.hole],c=C(),fl=c.flame,T=TH.includes(12.5)?12.5:TH[Math.floor(TH.length/2)];
+ const rq=c.receptors.length?c.receptors.reduce((a,b)=>b.q_kW_m2>a.q_kW_m2?b:a):null;
+ [["Flame length",f(fl.L_B_m,1),"m",`lift-off ${f(fl.liftoff_m,2)} m · tip width ${f(fl.W2_m,1)} m`],
+  ["Surface emissive power",f(fl.SEP_kW_m2,0),"kW/m²",`F_s ${f(fl.F_s,3)}${fl.SEP_capped?" · capped":""}`],
+  ["Heat release",f(fl.Q_MW,1),"MW",`flame mass ${g(fl.m_flame_kg_s)} kg/s`],
+  [`Distance to ${T} kW/m²`,c.profile.down[String(T)]!=null?f(c.profile.down[String(T)],1):"–","m","downstream from the release point"],
+  ["Highest receptor flux",rq?f(rq.q_kW_m2,2):"–",rq?"kW/m²":"",rq?rq.name:"no receptors given"]]
+ .forEach(([k,v,u,n])=>K.append(el("div",{class:"kpi"},el("div",{class:"k"},`${k} · ${h.hole_mm} mm`),el("div",{class:"v",html:`${v}${u?`<small>${u}</small>`:""}`}),el("div",{class:"n"},n))));}
+function dist(){const lab=C().label;$("#distDesc").textContent=`${lab}: downstream and upstream distances from the release point along the flame direction, and the largest half-width of each contour, at ${f(I.receptor.height_m,1)} m receptor height.`;
+ const cols=["Hole (mm)","Flame length (m)","SEP (kW/m²)",...TH.map(t=>`${t} kW/m²: down / up / half-width (m)`)];
+ table($("#tDist"),cols,H.map(h=>{const c=h.cases[Math.min(st.cs,h.cases.length-1)];return[h.hole_mm,f(c.flame.L_B_m,1),f(c.flame.SEP_kW_m2,0),
+  ...TH.map(t=>{const k=String(t);return `${f(c.profile.down[k],1)} / ${f(c.profile.up[k],1)} / ${f(c.lateral_halfwidth_m?c.lateral_halfwidth_m[k]:null,1)}`})]}),i=>i>0);}
+const ax=(t,o={})=>Object.assign({title:{text:t,font:{size:12,color:css("--ink2")}},showgrid:st.maj,gridcolor:css("--grid-major"),zeroline:false,linecolor:css("--axis"),tickfont:{color:css("--ink2"),size:11},
+ minor:{showgrid:st.min,gridcolor:css("--grid-minor")},automargin:true},o);
+const base=o=>Object.assign({paper_bgcolor:css("--surface"),plot_bgcolor:css("--plot"),font:{family:"Inter, Segoe UI, Arial",color:css("--ink")},margin:{l:62,r:18,t:10,b:50},
+ legend:{orientation:"h",y:-0.2,font:{size:11.5}},hoverlabel:{font:{size:12}},hovermode:"closest"},o);
+const CFG=n=>({displaylogo:false,responsive:true,toImageButtonOptions:{format:"png",scale:2,filename:`${D.meta.jetfire_id}_${n}`}});
+function prof(){const c=C(),p=c.profile;$("#profDesc").textContent=`${H[st.hole].hole_mm} mm, ${c.label}: incident flux along the flame direction (downstream) and behind the release (upstream). Horizontal lines = radiation levels; diamonds = reporting distances.`;
+ const tr=[{x:p.x_m,y:p.q_down.map(v=>Math.max(v,1e-3)),name:"Downstream",mode:"lines",line:{color:css("--s2"),width:2.4}},{x:p.x_m,y:p.q_up.map(v=>Math.max(v,1e-3)),name:"Upstream",mode:"lines",line:{color:css("--s1"),width:1.8,dash:"dash"}},
+  {x:c.api521.x_m,y:c.api521.q_down.map(v=>Math.max(v,1e-3)),name:"API 521 point source",mode:"lines",line:{color:css("--s3"),width:1.8,dash:"dot"}},
+  {x:c.q_at_distances.map(d=>d.distance_m),y:c.q_at_distances.map(d=>Math.max(d.q_kW_m2,1e-3)),name:"Reporting distances",mode:"markers",marker:{symbol:"diamond",size:9,color:css("--ink")}}];
+ const shapes=TH.map((t,i)=>({type:"line",xref:"paper",x0:0,x1:1,y0:t,y1:t,line:{color:tcol(i),width:1,dash:"dot"}}));
+ shapes.push({type:"line",x0:c.flame.L_B_m,x1:c.flame.L_B_m,yref:"paper",y0:0,y1:1,line:{color:css("--muted"),width:1,dash:"dash"}});
+ const ann=TH.map((t,i)=>({xref:"paper",x:1,y:st.ylog?Math.log10(t):t,text:`${t}`,showarrow:false,xanchor:"right",yanchor:"bottom",font:{size:10,color:tcol(i)}}));
+ ann.push({x:c.flame.L_B_m,yref:"paper",y:1,text:"flame tip",showarrow:false,yanchor:"bottom",font:{size:10,color:css("--muted")}});
+ Plotly.react("cProf",tr.map(t=>Object.assign({type:"scatter",hovertemplate:"%{x:.1f} m: %{y:.3g} kW/m²<extra>%{fullData.name}</extra>"},t)),
+  base({xaxis:ax("Distance from release point (m)",{rangemode:"tozero"}),yaxis:ax("Incident flux (kW/m²)",st.ylog?{type:"log",range:[-1,Math.log10(Math.max(c.flame.SEP_kW_m2*1.3,50))]}:{rangemode:"tozero"}),shapes,annotations:ann}),CFG("radiation_vs_distance"));}
+function side(){const c=C(),fl=c.flame,o=D.release.origin,hd=c.direction_ground;const s=p=>(p[0]-o[0])*hd[0]+(p[1]-o[1])*hd[1];
+ const a=fl.axis,ah=Math.hypot(a[0],a[1]),n=[-a[2]*(a[0]*hd[0]+a[1]*hd[1])/(ah||1),ah];const nn=Math.hypot(n[0],n[1])||1;const nx=n[0]/nn,nz=n[1]/nn;
+ const B=fl.base,T=fl.tip,r1=fl.W1_m/2,r2=fl.W2_m/2;const P=[[s(B)+nx*r1,B[2]+nz*r1],[s(T)+nx*r2,T[2]+nz*r2],[s(T)-nx*r2,T[2]-nz*r2],[s(B)-nx*r1,B[2]-nz*r1],[s(B)+nx*r1,B[2]+nz*r1]];
+ const xmax=Math.max(...P.map(p=>p[0]))*1.1+2;
+ Plotly.react("cSide",[{type:"scatter",x:P.map(p=>p[0]),y:P.map(p=>p[1]),fill:"toself",fillcolor:"rgba(235,104,52,0.35)",line:{color:css("--s2"),width:2},name:"Flame (frustum)"},
+  {type:"scatter",x:[0,s(B)],y:[o[2],B[2]],mode:"lines",line:{color:css("--s1"),width:2,dash:"dot"},name:"Lift-off (unburnt jet)"},
+  {type:"scatter",x:[0],y:[o[2]],mode:"markers",marker:{size:10,color:css("--ink"),symbol:"x"},name:"Release point"}],
+  base({xaxis:ax("Distance along flame direction (m)",{range:[-2,xmax]}),yaxis:ax("Height (m)",{scaleanchor:"x",scaleratio:1,range:[Math.min(-1,...P.map(p=>p[1]))-1,Math.max(...P.map(p=>p[1]),I.receptor.height_m)+2]}),
+  shapes:[{type:"rect",xref:"paper",x0:0,x1:1,y0:Math.min(-1,...P.map(p=>p[1]))-1,y1:0,fillcolor:css("--surface-2"),line:{width:0},layer:"below"},{type:"line",xref:"paper",x0:0,x1:1,y0:I.receptor.height_m,y1:I.receptor.height_m,line:{color:css("--muted"),dash:"dash",width:1}}]}),CFG("flame_side_view"));}
+function plan(){const c=C(),gd=c.grid,o=D.release.origin;$("#planDesc").textContent=`${H[st.hole].hole_mm} mm, ${c.label}: incident flux at ${f(I.receptor.height_m,1)} m height (local E/N coordinates, m). Lines = radiation levels; orange outline = flame footprint.`;
+ const z=gd.q.map(r=>r.map(v=>Math.log10(Math.max(v,1e-2))));
+ const tr=[{type:"heatmap",x:gd.x,y:gd.y,z,colorscale:[[0,css("--surface")],[0.35,"#fde3c8"],[0.6,"#f6a364"],[0.8,"#e0582c"],[1,"#8e1e10"]],zmin:-1,zmax:Math.log10(Math.max(c.flame.SEP_kW_m2,40)),
+  colorbar:{title:{text:"kW/m²",font:{size:11}},tickvals:[-1,0,1,2],ticktext:["0.1","1","10","100"],thickness:10},hovertemplate:"E %{x:.0f}, N %{y:.0f}<extra></extra>",showscale:true},
+  ...TH.map((t,i)=>({type:"contour",x:gd.x,y:gd.y,z:gd.q,showscale:false,contours:{start:t,end:t,size:1,coloring:"none",showlabels:true,labelfont:{size:10,color:tcol(i)}},line:{color:tcol(i),width:2},name:`${t} kW/m²`,hoverinfo:"skip"}))];
+ const fl=c.flame,a=fl.axis,pp=[-a[1],a[0]],pn=Math.hypot(...pp)||1,px=pp[0]/pn,py=pp[1]/pn,B=fl.base,T=fl.tip;
+ tr.push({type:"scatter",mode:"lines",x:[B[0]+px*fl.W1_m/2,T[0]+px*fl.W2_m/2,T[0]-px*fl.W2_m/2,B[0]-px*fl.W1_m/2,B[0]+px*fl.W1_m/2],y:[B[1]+py*fl.W1_m/2,T[1]+py*fl.W2_m/2,T[1]-py*fl.W2_m/2,B[1]-py*fl.W1_m/2,B[1]+py*fl.W1_m/2],
+  line:{color:css("--s2"),width:2},name:"Flame footprint",hoverinfo:"skip"});
+ tr.push({type:"scatter",mode:"markers",x:[o[0]],y:[o[1]],marker:{symbol:"x",size:11,color:css("--ink")},name:"Release point"});
+ if(I.receptors.length)tr.push({type:"scatter",mode:"markers+text",x:I.receptors.map(r=>r.E),y:I.receptors.map(r=>r.N),text:I.receptors.map((r,i)=>`${r.name} (${f(c.receptors[i].q_kW_m2,2)})`),textposition:"top center",
+  marker:{size:10,color:css("--s1"),symbol:"square"},name:"Receptors",textfont:{size:11}});
+ Plotly.react("cPlan",tr,base({xaxis:ax("East (m)"),yaxis:ax("North (m)",{scaleanchor:"x",scaleratio:1}),margin:{l:62,r:18,t:10,b:60}}),CFG("plan_contours"));}
+function atd(){const c=H[st.hole].cases[0];$("#atdDesc").textContent=`${H[st.hole].hole_mm} mm: flux at t = 0 (current case shown in the profile) and dose over a ${I.exposure.t_exposure_s} s exposure starting at ${I.exposure.t_ignition_s} s, flux following the release.`;
+ const cc=C();table($("#tAtD"),["Distance (m)","Flux t = 0 (kW/m²)",`Flux, ${cc.label} (kW/m²)`,"Dose (tdu)","Lethality TNO","Lethality Eisenberg"],
+ c.q_at_distances.map((d,i)=>[f(d.distance_m,0),g(d.q_kW_m2),g(cc.q_at_distances[i].q_kW_m2),f(d.dose_time_varying.tdu,0),pc(d.dose_time_varying.P_tno),pc(d.dose_time_varying.P_eisenberg)]),i=>true);}
+function rec(){const c=H[st.hole].cases[0];$("#recDesc").textContent=I.receptors.length?`${H[st.hole].hole_mm} mm: flux at each receptor (height ${f(I.receptor.height_m,1)} m unless given) and dose over the exposure window.`:"No receptors given - add name, E, N (and optional height) in the jet fire file.";
+ table($("#tRec"),["Receptor","E (m)","N (m)","Flux t = 0 (kW/m²)","Dose (tdu)","Lethality TNO","Lethality Eisenberg"],
+ c.receptors.map((r,i)=>[r.name,f(I.receptors[i].E,0),f(I.receptors[i].N,0),g(r.q_kW_m2),f(r.dose_time_varying.tdu,0),pc(r.dose_time_varying.P_tno),pc(r.dose_time_varying.P_eisenberg)]),i=>i>0);}
+function time(){const tl=H[st.hole].time_series;
+ Plotly.react("cTime",[{type:"scatter",x:tl.t_s,y:tl.L_B_m,name:"Flame length (m)",line:{color:css("--s2"),width:2.2}},{type:"scatter",x:tl.t_s,y:tl.SEP_kW_m2,name:"SEP (kW/m²)",yaxis:"y2",line:{color:css("--s1"),width:2,dash:"dash"}}],
+  base({hovermode:"x unified",xaxis:ax("Time (s)"),yaxis:ax("Flame length (m)",{rangemode:"tozero"}),yaxis2:Object.assign(ax("SEP (kW/m²)",{rangemode:"tozero"}),{overlaying:"y",side:"right",showgrid:false})}),CFG("fire_vs_time"));
+ const tr=[];I.distances_m.forEach((d,i)=>tr.push({type:"scatter",x:tl.t_s,y:tl.q_distances[i].map(v=>Math.max(v,1e-3)),name:`${d} m`,line:{color:css(SER[i%6]),width:1.8}}));
+ I.receptors.forEach((r,i)=>tr.push({type:"scatter",x:tl.t_s,y:tl.q_receptors[i].map(v=>Math.max(v,1e-3)),name:r.name,line:{color:css(SER[(i+I.distances_m.length)%6]),width:2.2,dash:"dot"}}));
+ Plotly.react("cTq",tr,base({hovermode:"x unified",xaxis:ax("Time (s)"),yaxis:ax("Flux (kW/m²)",st.ylog?{type:"log"}:{rangemode:"tozero"}),
+  shapes:[{type:"rect",yref:"paper",y0:0,y1:1,x0:I.exposure.t_ignition_s,x1:I.exposure.t_ignition_s+I.exposure.t_exposure_s,fillcolor:css("--band"),line:{width:0},layer:"below"}]}),CFG("radiation_vs_time"));
+ Plotly.react("cReach",TH.map((t,i)=>({type:"scatter",x:tl.t_s,y:tl.reach_down[String(t)],name:`${t} kW/m²`,line:{color:tcol(i),width:2},connectgaps:false})),
+  base({hovermode:"x unified",xaxis:ax("Time (s)"),yaxis:ax("Downstream distance (m)",{rangemode:"tozero"})}),CFG("distance_vs_time"));}
+function geo(){const fl=C().flame,j=C().jet;table($("#tGeo"),["Quantity","Value"],[["Release rate (kg/s)",g(j.m)],["Flame mass (kg/s)",g(fl.m_flame_kg_s)],["Expanded jet velocity (m/s)",f(j.u_j,0)],
+ ["Jet liquid fraction (wt%)",f(100*j.w_liq,1)],["Source diameter D_s (m)",f(fl.D_s_m,3)],["Stoichiometric fuel mass fraction W",f(fl.W_stoich,4)],["Flame length still air L_B0 (m)",f(fl.L_B0_m,1)],
+ ["Flame length L_B (m)",f(fl.L_B_m,1)],["Lift-off b (m)",f(fl.liftoff_m,2)],["Frustum length R_L (m)",f(fl.R_L_m,1)],["Base width W1 (m)",f(fl.W1_m,2)],["Tip width W2 (m)",f(fl.W2_m,1)],
+ ["Surface area (m²)",f(fl.area_m2,0)],["Tilt from hole axis (deg)",f(fl.alpha_deg,2)],["Richardson number Ri(L_B0)",f(fl.Ri_LB0,3)],["Fraction radiated F_s",f(fl.F_s,3)],["Heat release (MW)",f(fl.Q_MW,1)],
+ ["SEP (kW/m²)",f(fl.SEP_kW_m2,0)+(fl.SEP_capped?" (capped)":"")],["Orifice liquid fraction (wt%)",f(100*(j.w_liq_stag||0),1)],["Two-phase (Cook) rules",fl.two_phase_rules?"applied":"no"]],i=>i===1);}
+function lists(){const Q=$("#qa");Q.replaceChildren();D.qa.forEach(q=>Q.append(el("li",{},el("span",{class:`pill ${q.status}`},q.status.toUpperCase()),el("span",{},`${q.check} — ${q.detail}`))));
+ const W=$("#warn");W.replaceChildren();(D.warnings.length?D.warnings:["None"]).forEach(w=>W.append(el("li",{},w)));
+ const A=$("#ass");A.replaceChildren();D.assumptions.forEach(a=>A.append(el("li",{},a)));
+ const ds=new Set(D.defaults_applied.map(d=>d.field));const tag=k=>ds.has(k)?"default":"user";
+ table($("#tIn"),["Field","Value","Tag"],[["Source term",`${D.meta.source_term.file} (${(D.meta.source_term.results_sha256||"").slice(0,12)})`,"user"],
+  ["Release point E / N (m)",`${I.location.E} / ${I.location.N}`,tag("location.E")],["Jet bearing (deg)",I.location.bearing_deg,tag("location.bearing_deg")],
+  ["Wind speed (m/s)",I.wind.speed_m_s,tag("wind.speed_m_s")],["Wind from (deg)",I.wind.from_deg==null?"along the jet":I.wind.from_deg,tag("wind.from_deg")],
+  ["Ambient T (°C) / RH (%)",`${I.ambient.T_C} / ${I.ambient.RH_pct}`,tag("ambient.T_C")],["Wind length correction",I.model.wind_length_correction?"on":"off",tag("model.wind_length_correction")],
+  ["SEP cap (kW/m²)",I.model.sep_cap_kW_m2??"none",tag("model.sep_cap_kW_m2")],["Two-phase rules",I.model.two_phase_rules?"on":"off",tag("model.two_phase_rules")],
+  ["Receptor height (m) / orientation",`${I.receptor.height_m} / ${I.receptor.orientation}`,tag("receptor.height_m")],["Radiation levels (kW/m²)",TH.join(", "),tag("thresholds_kW_m2")],
+  ["Reporting distances (m)",I.distances_m.join(", "),tag("distances_m")],["Exposure (s) from ignition at (s)",`${I.exposure.t_exposure_s} from ${I.exposure.t_ignition_s}`,tag("exposure.t_exposure_s")]],()=>false);
+ $("#foot").innerHTML=`Jet fire ${D.meta.jetfire_id} · input <code>${D.meta.input_sha256.slice(0,16)}</code> · results <code>${(D.meta.results_sha256||"").slice(0,16)}</code> · source term <code>${(D.meta.source_term.results_sha256||"").slice(0,12)}</code>`;}
+function cases(){const S=$("#selCase");S.replaceChildren();H[st.hole].cases.forEach((c,i)=>S.append(el("option",{value:i},c.label)));st.cs=Math.min(st.cs,H[st.hole].cases.length-1);S.value=st.cs;}
+function api(){const c=C(),a=c.api521,fl=c.flame;$("#apiDesc").textContent=`${H[st.hole].hole_mm} mm, ${c.label}: API 521 point source at the flame centre (L = 0.00326 Q^0.478, F = ${a.F}) beside the Chamberlain solid flame; downstream distances from the release point.`;
+ table($("#tApi"),["Quantity","Chamberlain","API 521"],[["Flame length (m)",f(fl.L_B_m,1),f(a.L_m,1)],["Heat release (MW)",f(fl.Q_MW,1),f(a.Q_MW,1)],["Fraction radiated",f(fl.F_s,3),f(a.F,2)],
+  ...TH.map(t=>[`Distance to ${t} kW/m² (m)`,f(c.profile.down[String(t)],1),f(a.down[String(t)],1)]),
+  ...c.q_at_distances.map((d,i)=>[`Flux at ${d.distance_m} m (kW/m²)`,g(d.q_kW_m2),g(a.q_at_distances[i])]),
+  ...c.receptors.map((r,i)=>[`Flux at ${r.name} (kW/m²)`,g(r.q_kW_m2),g(a.receptors[i])])],i=>i>0);}
+function render(){kpis();dist();prof();side();plan();api();atd();rec();time();geo();}
+const SH=$("#selHole");H.forEach((h,i)=>SH.append(el("option",{value:i},`${h.hole_mm} mm`)));SH.value=st.hole;SH.onchange=()=>{st.hole=+SH.value;cases();render()};
+$("#selCase").onchange=e=>{st.cs=+e.target.value;render()};
+document.querySelectorAll("#segY button").forEach(b=>b.onclick=()=>{st.ylog=b.dataset.v==="log";document.querySelectorAll("#segY button").forEach(x=>x.setAttribute("aria-pressed",x===b));prof();time()});
+$("#gMaj").onclick=e=>{st.maj=!st.maj;e.currentTarget.setAttribute("aria-pressed",st.maj);render()};
+$("#gMin").onclick=e=>{st.min=!st.min;e.currentTarget.setAttribute("aria-pressed",st.min);render()};
+$("#bTheme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";render()};
+const dl=(n,t,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove()};
+$("#bJson").onclick=()=>dl(`${D.meta.jetfire_id}_jetfire.json`,JSON.stringify(D,null,1),"application/json");
+$("#bGeo").onclick=()=>dl(`${D.meta.jetfire_id}_contours.geojson`,JSON.stringify(D.geo.geojson),"application/geo+json");
+if(!D.geo.kml){$("#bKml").disabled=true;$("#bKml").title="Give origin {lat, lon} in the jet fire file for KML"}
+$("#bKml").onclick=()=>D.geo.kml&&dl(`${D.meta.jetfire_id}_contours.kml`,D.geo.kml,"application/vnd.google-earth.kml+xml");
+$("#bCsv").onclick=()=>{const rows=[["hole_mm","t_s","rate_kg_s","flame_kg_s","L_B_m","SEP_kW_m2",...I.distances_m.map(d=>`q_${d}m`),...I.receptors.map(r=>`q_${r.name}`)]];
+ H.forEach(h=>{const tl=h.time_series;tl.t_s.forEach((t,i)=>rows.push([h.hole_mm,t,tl.m_kg_s[i],tl.m_flame_kg_s[i],tl.L_B_m[i],tl.SEP_kW_m2[i],...tl.q_distances.map(a=>a[i]),...tl.q_receptors.map(a=>a[i])]))});
+ dl(`${D.meta.jetfire_id}_time_series.csv`,rows.map(r=>r.map(v=>typeof v==="string"&&v.includes(",")?`"${v}"`:v).join(",")).join("\n"),"text/csv")};
+$("#bPrint").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{document.querySelectorAll(".chart").forEach(c=>Plotly.Plots.resize(c))});
+hero();cases();lists();render();
+</script>
+</body>
+</html>

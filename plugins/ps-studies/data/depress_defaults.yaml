@@ -1,0 +1,29 @@
+# Defaults for depressurisation-check. Every value applied is listed in the report as "default".
+vessel:
+  head: {value: ellipsoidal_2to1, source: "common pressure-vessel head"}
+  elevation_m: {value: 0.0, source: "vessel bottom at grade"}
+  material: {value: CS_360LT, source: "Scandpower App. C carbon-steel table (verified set); confirm the vessel grade"}
+  rupture_criterion: {value: uts, source: "von Mises membrane stress vs ATS = UTS(T) k_s k_y (Scandpower 5.6)"}
+fire:
+  mode: {value: empirical, source: "API 521 empirical wetted-area heat input (user decision 2026-11-14: empirical default, analytical option)"}
+  drainage: {value: adequate, source: "API 521: adequate drainage and prompt fire fighting (43 200 F A^0.82)"}
+  height_limit_m: {value: 7.6, source: "API 521: wetted surface up to 7.6 m above grade"}
+  ruleset: {value: api521, source: "analytical mode: API 521 rule set (values as Scandpower Table 4.1, unverified)"}
+  type: {value: pool, source: "analytical mode: pool fire 150 / 100 kW/m2"}
+  local_area_fraction: {value: 0.01, source: "local (peak) load on ~1 % of the wall"}
+  h_in_wetted_W_m2K: {value: 1000.0, source: "typical nucleate-boiling coefficient, wetted wall (lumped model)"}
+  h_in_unwetted_W_m2K: {value: 20.0, source: "typical gas natural convection, unwetted wall (lumped model)"}
+blowdown:
+  Cd: {value: 0.8, source: "contraction / discharge coefficient of a restriction orifice"}
+  opens_s: {value: 30.0, source: "BDV opens on completion of ESD (user convention); 30 s ESD"}
+  back_pressure_barg: {value: 0.0, source: "atmospheric flare header back pressure"}
+  target_time_min: {value: 15.0, source: "API 521: within 15 min of BDV opening"}
+  target_barg: {value: 6.9, source: "API 521: 6.9 barg or 50 % of design gauge pressure, whichever is lower"}
+  target_fraction_of_design: {value: 0.5, source: "API 521: 50 % of design gauge pressure"}
+simulation:
+  end_min: {value: null, source: "BDV opening + 20 min"}
+  dt_s: {value: 5.0, source: "integration step (Heun)"}
+ambient:
+  T_C: {value: 15.0, source: "typical ambient"}
+  P_kPa: {value: 101.325, source: "standard atmosphere"}
+  RH_pct: {value: 70.0, source: "typical humidity (flare radiation transmissivity)"}

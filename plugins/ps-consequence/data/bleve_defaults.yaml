@@ -1,0 +1,16 @@
+# BLEVE / fireball defaults (tagged 'default' in all outputs)
+vessel:
+  fill_fraction: {value: 0.8, source: "Author default - liquid fill by volume"}
+fireball:
+  mass_fraction: {value: 1.0, source: "All flammable contents in the fireball (CCPS conservative)"}
+  F_s_max: {value: 0.4, source: "Upper limit of the radiated fraction"}
+  sep_cap_kW_m2: {value: 400.0, source: "SEP cap"}
+fragments:
+  energy_fraction: {value: 0.2, source: "Fraction of expansion energy to fragment kinetic energy (screening)"}
+ambient:
+  T_C: {value: 20.0, source: "Author default"}
+  RH_pct: {value: 70.0, source: "Author default"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+thresholds_kW_m2: {value: [4.7, 6.3, 12.5, 37.5], source: "Common radiation levels"}
+levels_kPa: {value: [7, 14, 21, 35, 70], source: "Common overpressure levels"}
+distances_m: {value: [50, 100, 200, 300, 500], source: "Author default"}

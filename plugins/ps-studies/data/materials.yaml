@@ -1,0 +1,141 @@
+# Steel and passive fire protection library for ps-studies (analytical fire mode).
+# Every number carries a source and a status:
+#   verified    - read from the cited document (or a licensed transcription of it) during development
+#   transcribed - copied from a standard table by the developer; check against your licensed copy
+#   unverified  - engineering value from recall / typical literature; MUST be checked before reliance
+# Temperatures in C, strengths in MPa.
+
+sources:
+  SP2004: "Scandpower Risk Management AS (2004). Guidelines for the protection of pressurised systems exposed to fire, Report 27.207.291/R1, Version 2, 31 March 2004 - Appendix C (UTS vs temperature) and heat capacity data."
+  HYDDOWN: "HydDown materials.py (A. Andreasen, MIT licence, github.com/andr1976/HydDown) - machine transcription of the Scandpower 2004 Appendix C tables; values used as published there."
+  EN1993: "EN 1993-1-2:2005 Eurocode 3 - Design of steel structures - Part 1-2: Structural fire design. Table 3.1 (carbon steel reduction factors), 3.4 (carbon steel thermal properties), Annex C (stainless steel)."
+  ASME: "ASME BPVC Section II Part D / ASTM product specifications - specified minimum tensile and yield strength at room temperature."
+
+# ---------------------------------------------------------------------------------------------
+# Strength-vs-temperature models
+# ---------------------------------------------------------------------------------------------
+scandpower_uts_tables:          # UTS(T) in MPa, typical values (Scandpower App. C via HydDown)
+  status: verified
+  source: [SP2004, HYDDOWN]
+  T_C: [20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100]
+  tables:
+    CS_235LT: [420, 414, 407, 403, 397, 391, 382, 378, 370, 353, 308, 252, 189, 139, 92, 59, 46, 38, 30, 22]
+    CS_360LT: [545, 537, 529, 523, 515, 507, 496, 491, 480, 458, 400, 327, 245, 180, 120, 76, 60, 49, 38, 27]
+    SS316:    [575, 549, 523, 503, 489, 477, 472, 466, 463, 460, 449, 431, 397, 357, 299, 242, 184, 98, 70, 60]
+    DUPLEX22: [730, 701, 668, 650, 640, 630, 621, 606, 591, 540, 482, 423, 358, 299, 234, 164, 124, 88, 69, 58]
+    SMO6:     [730, 710, 680, 660, 645, 633, 625, 618, 610, 595, 580, 550, 510, 445, 380, 305, 230, 130, 90, 65]
+  notes: "CS_235LT and CS_360LT values at 1000 and 1100 C are hand-interpolated in the HydDown transcription. HydDown labels SMO6 as 'Super Duplex (SMo254)'; SMo254 (UNS S31254) is a 6Mo austenitic grade and is labelled so here."
+
+scandpower_cp_tables:            # specific heat J/kg/K (Scandpower via HydDown)
+  status: verified
+  source: [SP2004, HYDDOWN]
+  T_C: [20, 100, 200, 300, 400, 500, 600, 700, 750, 800, 900, 1000, 1100]
+  tables:
+    CS:       [450, 480, 510, 550, 600, 660, 750, 900, 1450, 820, 540, 540, 540]
+    SS316:    [472, 487, 503, 512, 520, 530, 541, 551, 555, 559, 565, 571, 577]
+    DUPLEX22: [480, 500, 530, 560, 600, 635, 670, 710, 730, 750, 790, 840, 840]
+    SMO6:     [500, 520, 540, 555, 570, 580, 590, 600, 610, 610, 610, 610, 610]
+  notes: "DUPLEX22 missing points interpolated in the HydDown transcription."
+
+en1993_carbon:                   # EN 1993-1-2 Table 3.1
+  status: transcribed
+  source: [EN1993]
+  T_C:  [20, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200]
+  k_y:  [1.000, 1.000, 1.000, 1.000, 1.000, 0.780, 0.470, 0.230, 0.110, 0.060, 0.040, 0.020, 0.000]   # effective yield (2 % strain)
+  k_p:  [1.000, 1.000, 0.807, 0.613, 0.420, 0.360, 0.180, 0.075, 0.050, 0.0375, 0.0250, 0.0125, 0.000]
+  k_E:  [1.000, 1.000, 0.900, 0.800, 0.700, 0.600, 0.310, 0.130, 0.090, 0.0675, 0.0450, 0.0225, 0.000]
+  uts_rule: "UTS(T) = UTS20 * k_y(T). EN 1993-1-2 gives no UTS factor for carbon steel; k_y (2 % strain) is used as the UTS retention factor (approximation, flagged in every report)."
+
+en1993_stainless:                # EN 1993-1-2 Annex C, Table C.1 - k_0.2p and k_u
+  status: unverified
+  source: [EN1993]
+  note: "Values entered from recall during development; the web sources reachable at build time did not reproduce Table C.1. Check against your licensed EN 1993-1-2 before relying on the EN route for stainless grades. The Scandpower tables (SS316, DUPLEX22, SMO6) are the default for these grades."
+  T_C: [20, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200]
+  grades:
+    "1.4401":   {k_02p: [1.00, 0.88, 0.76, 0.71, 0.66, 0.63, 0.61, 0.51, 0.40, 0.19, 0.10, 0.05, 0.00],
+                 k_u:   [1.00, 0.93, 0.87, 0.84, 0.83, 0.79, 0.72, 0.55, 0.34, 0.18, 0.09, 0.04, 0.00]}
+    "1.4462":   {k_02p: [1.00, 0.91, 0.80, 0.75, 0.72, 0.65, 0.56, 0.37, 0.26, 0.10, 0.03, 0.015, 0.00],
+                 k_u:   [1.00, 0.93, 0.85, 0.83, 0.82, 0.71, 0.57, 0.38, 0.29, 0.12, 0.04, 0.02, 0.00]}
+
+thermal_equations:
+  carbon:     {status: transcribed, source: [EN1993], cp: "EN 1993-1-2 3.4.1.2 (four ranges, peak at 735 C)", k: "54 - 3.33e-2 T (T<800 C), 27.3 above"}
+  stainless:  {status: unverified, source: [EN1993], cp: "450 + 0.280 T - 2.91e-4 T^2 + 1.34e-7 T^3", k: "14.6 + 1.27e-2 T"}
+
+# ---------------------------------------------------------------------------------------------
+# Grades. strength.method: scandpower (table) | en1993 (room-temperature value x factor)
+# rt = room-temperature UTS / yield (MPa) and what they represent
+# ---------------------------------------------------------------------------------------------
+grades:
+  CS_235LT:
+    name: "Carbon steel, 235 MPa yield low-temperature grade (e.g. ASTM A333 Gr.6 / A671)"
+    family: carbon
+    density: 7850
+    strength: {method: scandpower, table: CS_235LT, yield20: 235, basis: typical, k_s: 0.85}
+    thermal: {cp: scandpower:CS, k: carbon}
+  CS_360LT:
+    name: "Carbon steel, 360 MPa yield low-temperature grade (e.g. ASTM A333 / A671 high strength)"
+    family: carbon
+    density: 7850
+    strength: {method: scandpower, table: CS_360LT, yield20: 360, basis: typical, k_s: 0.85}
+    thermal: {cp: scandpower:CS, k: carbon}
+  SA516_70:
+    name: "Carbon steel plate ASME SA-516 Gr.70"
+    family: carbon
+    density: 7850
+    strength: {method: en1993, uts20: 485, yield20: 260, basis: specified_minimum, k_s: 1.0, rt_source: ASME, rt_status: transcribed}
+    thermal: {cp: carbon, k: carbon}
+  SA106_B:
+    name: "Carbon steel pipe ASME SA-106 Gr.B / SA-333 Gr.6"
+    family: carbon
+    density: 7850
+    strength: {method: en1993, uts20: 415, yield20: 240, basis: specified_minimum, k_s: 1.0, rt_source: ASME, rt_status: transcribed}
+    thermal: {cp: carbon, k: carbon}
+  API5L_X52:
+    name: "Line pipe API 5L X52"
+    family: carbon
+    density: 7850
+    strength: {method: en1993, uts20: 455, yield20: 360, basis: specified_minimum, k_s: 1.0, rt_source: ASME, rt_status: transcribed}
+    thermal: {cp: carbon, k: carbon}
+  API5L_X65:
+    name: "Line pipe API 5L X65"
+    family: carbon
+    density: 7850
+    strength: {method: en1993, uts20: 535, yield20: 450, basis: specified_minimum, k_s: 1.0, rt_source: ASME, rt_status: transcribed}
+    thermal: {cp: carbon, k: carbon}
+  SS316:
+    name: "Austenitic stainless 316 / 316L"
+    family: austenitic
+    density: 8000
+    strength: {method: scandpower, table: SS316, yield20: 205, basis: typical, k_s: 0.85, en_grade: "1.4401", uts20_min: 515}
+    thermal: {cp: scandpower:SS316, k: stainless}
+  DUPLEX22:
+    name: "22Cr duplex stainless (UNS S31803 / S32205, 1.4462)"
+    family: duplex
+    density: 7800
+    strength: {method: scandpower, table: DUPLEX22, yield20: 450, basis: typical, k_s: 0.85, en_grade: "1.4462", uts20_min: 655}
+    thermal: {cp: scandpower:DUPLEX22, k: stainless}
+  DUPLEX25:
+    name: "25Cr super duplex (UNS S32750 / S32760, 1.4410)"
+    family: duplex
+    density: 7800
+    strength: {method: en1993, en_grade: "1.4462", uts20: 795, yield20: 550, basis: specified_minimum, k_s: 1.0, rt_source: ASME, rt_status: transcribed,
+               note: "No Scandpower or EN 1993-1-2:2005 table for 25Cr; 1.4462 (22Cr) factors used as a proxy (flagged)."}
+    thermal: {cp: scandpower:DUPLEX22, k: stainless}
+  SMO6:
+    name: "6Mo austenitic stainless (UNS S31254, 254SMO)"
+    family: austenitic
+    density: 8000
+    strength: {method: scandpower, table: SMO6, yield20: 300, basis: typical, k_s: 0.85, en_grade: "1.4401", uts20_min: 650}
+    thermal: {cp: scandpower:SMO6, k: stainless}
+
+# ---------------------------------------------------------------------------------------------
+# Passive fire protection / insulation (generic - replace with vendor data for design)
+# ---------------------------------------------------------------------------------------------
+insulation:
+  status: unverified
+  note: "Generic typical properties for screening. PFP performance depends on the product and its certification; use vendor data (k(T), density, cp, failure temperature) for design."
+  types:
+    mineral_wool:   {k_W_mK: [[20, 0.040], [200, 0.065], [400, 0.10], [600, 0.16], [800, 0.24], [1000, 0.33]], density: 128, cp: 840, fail_T_C: null}
+    cellular_glass: {k_W_mK: [[20, 0.042], [200, 0.065], [400, 0.10]], density: 120, cp: 840, fail_T_C: 430}
+    epoxy_pfp:      {k_W_mK: [[20, 0.10], [1000, 0.10]], density: 1100, cp: 1200, fail_T_C: null, note: "Intumescent epoxy modelled as a fixed-k layer - crude; real products swell and char."}
+    ceramic_fibre:  {k_W_mK: [[20, 0.035], [400, 0.08], [800, 0.17], [1000, 0.23]], density: 128, cp: 1070, fail_T_C: null}

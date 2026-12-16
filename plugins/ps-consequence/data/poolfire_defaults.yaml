@@ -1,0 +1,26 @@
+# Pool fire defaults (tagged 'default' in all outputs)
+ambient:
+  T_C: {value: 20.0, source: "Author default - ambient air temperature"}
+  RH_pct: {value: 70.0, source: "Author default - relative humidity"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+wind:
+  speed_m_s: {value: 5.0, source: "Author default - wind speed (flame tilt and Thomas wind flame length)"}
+  from_deg: {value: null, source: "Default: wind blowing along the release direction"}
+pool:
+  mode: {value: auto, source: "auto: fixed diameter if given, else spill (and bund if given)"}
+model:
+  sep: {value: mudan-croce, source: "Mudan & Croce SEP for smoky hydrocarbon pool fires"}
+  E_max_kW_m2: {value: 140.0, source: "Mudan & Croce: maximum (unobscured) emissive power"}
+  E_s_kW_m2: {value: 20.0, source: "Mudan & Croce: smoke emissive power"}
+  s_per_m: {value: 0.12, source: "Mudan & Croce: extinction coefficient"}
+  sep_kW_m2: {value: 100.0, source: "Used only when sep = fixed"}
+receptor:
+  height_m: {value: 1.5, source: "Author default - receptor height"}
+  orientation: {value: maximum, source: "Target oriented for maximum view factor"}
+thresholds_kW_m2: {value: [4.7, 6.3, 12.5, 37.5], source: "Common QRA / API 521 radiation levels"}
+distances_m: {value: [5, 10, 20, 30, 50], source: "Author default - reporting distances from the pool centre (downwind)"}
+exposure:
+  t_exposure_s: {value: 20.0, source: "Author default - exposure time for dose / probit"}
+  t_ignition_s: {value: 0.0, source: "Immediate ignition"}
+time_series:
+  max_points: {value: 60, source: "Author default - evaluation points"}

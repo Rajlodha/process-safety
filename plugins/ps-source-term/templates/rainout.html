@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainout Report</title>
+<style>
+/*__CSS__*/
+.note{font-size:12px;color:var(--ink2);margin:6px 0 2px}
+.kpis{grid-template-columns:repeat(5,1fr)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="hero-top">
+  <div><div class="eyebrow">Process Safety · Rainout</div><h1 id="title">Rainout</h1><div class="sub" id="subtitle"></div><div class="badges" id="badges"></div></div>
+  <div class="actions"><button class="btn" id="bTheme" type="button">Toggle theme</button><button class="btn" id="bCsv" type="button">Time series CSV</button>
+  <button class="btn" id="bJson" type="button">Rainout JSON</button><button class="btn" id="bPrint" type="button">Print / PDF</button></div>
+</div></div></header>
+<div class="wrap"><section class="kpis" id="kpis"></section></div>
+<nav class="controls"><div class="wrap">
+  <div class="cg"><span class="lab">Focus hole</span><select id="selHole"></select></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Rate</span><div class="seg" id="segUnit"><button type="button" data-v="kgs" aria-pressed="true">kg/s</button><button type="button" data-v="th" aria-pressed="false">t/h</button></div></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Grid</span><button class="tog" id="gMaj" aria-pressed="true" type="button"><span class="sw"></span>Major</button><button class="tog" id="gMin" aria-pressed="true" type="button"><span class="sw"></span>Minor</button></div>
+</div></nav>
+<main><div class="wrap">
+  <section class="card full"><h2>Summary by hole size</h2><p class="desc">Rainout fraction is the share of the total release (vapour + liquid) that reaches the ground as liquid. Bounds: no rainout, and all liquid in the expanded jet.</p>
+    <div class="scroll"><table id="tSum"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Where the release goes</h2><p class="desc" id="splitDesc">Release rate split into airborne (vapour + droplets that evaporate) and rained-out liquid.</p><div class="chart" id="cSplit"></div></section>
+    <section class="card"><h2>Rainout fraction vs time</h2><p class="desc">Fraction of the release raining out, all holes; markers are evaluation times (linear in between).</p><div class="chart" id="cFrac"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Droplet fate at t = 0</h2><p class="desc">Mass share of each initial droplet size, split into rained-out and evaporated (log-normal distribution about the SMD).</p><div class="chart" id="cFate"></div></section>
+    <section class="card"><h2>Droplet trajectories at t = 0</h2><p class="desc">Path of each droplet size class from the release point (still air). Solid = reaches the ground; dotted = evaporates.</p><div class="chart" id="cTraj"></div></section>
+  </div>
+  <section class="card full"><h2>Evaluation points</h2><p class="desc" id="evDesc"></p><div class="scroll"><table id="tEval"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Pool feed (t = 0)</h2><p class="desc">Composition and temperature of the rained-out liquid - input for pool fire and pool evaporation.</p><div class="scroll"><table id="tPool"></table></div></section>
+    <section class="card"><h2>Quality checks</h2><ul class="qa" id="qa"></ul><h2 style="margin-top:14px">Warnings</h2><ul class="plain" id="warn"></ul></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Inputs and defaults</h2><div class="scroll"><table id="tIn"></table></div></section>
+    <section class="card"><h2>Method and assumptions</h2><ul class="plain" id="ass"></ul></section>
+  </div>
+</div></main>
+<footer><div class="wrap"><div id="foot"></div><div>Deterministic output · identical input gives identical file</div></div></footer>
+<script>/*__PLOTLY__*/</script>
+<script>
+const D=/*__DATA__*/;
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const H=D.holes,st={focus:H.length-1,unit:"kgs",maj:true,min:true};
+const C2=k=>k-273.15,U=()=>st.unit==="th"?3.6:1,UL=()=>st.unit==="th"?"t/h":"kg/s";
+const f=(v,d=2)=>v==null||!isFinite(v)?"–":Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(v,d=1)=>v==null?"–":f(100*v,d)+"%";
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==="html"?e.innerHTML=y:e.setAttribute(x,y);k.forEach(c=>e.append(c));return e};
+const nm=id=>D.component_names[id]||id;
+const SER=["--s1","--s2","--s3","--s4","--s5","--s6"];
+function hero(){const m=D.meta;$("#title").textContent=`Rainout ${m.rainout_id}`;
+ $("#subtitle").textContent=`${m.title||""} · source term ${m.source_term.case_id} · ${D.release.location}, ${D.release.orientation}, ${f(D.release.elevation_m,1)} m above ground`;
+ const b=$("#badges");[["Ambient",`${f(D.ambient.T_C,1)} °C, RH ${f(D.ambient.RH_pct,0)}%`],["Droplet size",D.inputs.method.droplet_size],["Impingement",D.inputs.impingement?"yes":"no"],
+  ...(m.source_term.fluid_preset?[["PRESET fluid",m.source_term.fluid_preset]]:[]),...(m.source_term.fluid_ref?[["Fluid",`${m.source_term.fluid_ref.fluid_id} ${m.source_term.fluid_ref.stream}`]]:[]),["Engine",m.engine]]
+  .forEach(([k,v])=>b.append(el("span",{class:"badge"},`${k}: ${v}`)));}
+function kpis(){const K=$("#kpis");K.replaceChildren();const h=H[st.focus],t=h.t0;
+ [["Rainout at t = 0",pc(t.rainout_fraction,1),"",`of release · ${pc(t.liquid_rainout_fraction,1)} of jet liquid`],
+  ["Rained-out mass",f(h.totals.mass_rained_out_kg,h.totals.mass_rained_out_kg<10?2:0),"kg",`${pc(h.totals.rained_out_fraction_of_release,1)} of ${f(h.totals.mass_released_kg,0)} kg released`],
+  ["Droplet SMD",t.SMD_um!=null?f(t.SMD_um,0):"–","µm",h.evaluations[0].droplet?h.evaluations[0].droplet.regime:(h.evaluations[0].note||"")],
+  ["Pool temperature",t.pool_T_K!=null?f(C2(t.pool_T_K),1):"–","°C",t.pool_T_K!=null?"rained-out liquid at impact":"no rainout"],
+  ["Pool centre",t.pool_centre_m!=null?f(t.pool_centre_m,1):"–","m",t.pool_centre_m!=null?"downstream of the release point":"–"]]
+ .forEach(([k,v,u,n])=>K.append(el("div",{class:"kpi"},el("div",{class:"k"},`${k} · ${h.hole_mm} mm`),el("div",{class:"v",html:`${v}${u?`<small>${u}</small>`:""}`}),el("div",{class:"n"},n))));}
+function table(T,cols,rows,num){T.replaceChildren();T.append(el("thead",{},el("tr",{},...cols.map((c,i)=>el("th",{class:num(i)?"num":""},c)))));const tb=el("tbody");
+ rows.forEach(r=>tb.append(el("tr",{},...r.map((v,i)=>el("td",{class:num(i)?"num":""},v)))));T.append(tb);}
+function summary(){table($("#tSum"),["Hole (mm)","Jet liquid (wt%)","SMD (micron)","Break-up regime","Superheat (K)","Rainout t = 0","Bounds (none / all liquid)","Lautkaski","Released (kg)","Rained out (kg)","Airborne (kg)","Pool T (°C)","Pool centre (m)"],
+ H.map(h=>{const e=h.evaluations[0],d=e.droplet;return[h.hole_mm,f(100*e.jet_liquid_mass_fraction,1),h.t0.SMD_um!=null?f(h.t0.SMD_um,0):"–",d?d.regime:(e.note||"–"),
+  e.superheat_K!=null?f(e.superheat_K,1):"–",pc(h.t0.rainout_fraction,2),`0% / ${pc(h.bounds_t0.all_jet_liquid,1)}`,h.bounds_t0.lautkaski!=null?pc(h.bounds_t0.lautkaski,1):"n/a",
+  f(h.totals.mass_released_kg,0),f(h.totals.mass_rained_out_kg,1),f(h.totals.mass_airborne_kg,0),h.t0.pool_T_K!=null?f(C2(h.t0.pool_T_K),1):"–",h.t0.pool_centre_m!=null?f(h.t0.pool_centre_m,1):"–"]}),i=>i!==3);}
+const ax=(t,o={})=>Object.assign({title:{text:t,font:{size:12,color:css("--ink2")}},showgrid:st.maj,gridcolor:css("--grid-major"),zeroline:false,linecolor:css("--axis"),tickfont:{color:css("--ink2"),size:11},
+ minor:{showgrid:st.min,gridcolor:css("--grid-minor")},automargin:true},o);
+const base=o=>Object.assign({paper_bgcolor:css("--surface"),plot_bgcolor:css("--plot"),font:{family:"Inter, Segoe UI, Arial",color:css("--ink")},margin:{l:62,r:18,t:10,b:50},
+ legend:{orientation:"h",y:-0.22,font:{size:11.5}},hoverlabel:{font:{size:12}},hovermode:"x unified"},o);
+const CFG=n=>({displaylogo:false,responsive:true,toImageButtonOptions:{format:"png",scale:2,filename:`${D.meta.rainout_id}_${n}`}});
+function split(){const h=H[st.focus],s=h.series,u=U();
+ $("#splitDesc").textContent=`${h.hole_mm} mm hole: release rate split into airborne (vapour + droplets that evaporate) and rained-out liquid. Time-varying rainout interpolated between evaluation points.`;
+ Plotly.react("cSplit",[{x:s.t_s,y:s.airborne_rate_kg_s.map(v=>v*u),name:"Airborne",type:"scatter",mode:"lines",stackgroup:"a",line:{color:css("--s1"),width:1.5},fillcolor:css("--band")},
+  {x:s.t_s,y:s.rainout_rate_kg_s.map(v=>v*u),name:"Rained out",type:"scatter",mode:"lines",stackgroup:"a",line:{color:css("--s4"),width:1.5}},
+  {x:s.t_s,y:s.rate_kg_s.map(v=>v*u),name:"Total release",type:"scatter",mode:"lines",line:{color:css("--ink"),width:1.2,dash:"dot"}}],
+  base({xaxis:ax("Time (s)"),yaxis:ax(`Rate (${UL()})`,{rangemode:"tozero"})}),CFG("split"));}
+function frac(){const tr=[];H.forEach((h,i)=>{const c=css(SER[i%SER.length]);tr.push({x:h.series.t_s,y:h.series.rainout_fraction.map(v=>100*v),name:`${h.hole_mm} mm`,mode:"lines",line:{color:c,width:2}});
+  tr.push({x:h.evaluations.map(e=>e.t_s),y:h.evaluations.map(e=>100*e.rainout_fraction),name:`${h.hole_mm} mm evaluated`,mode:"markers",marker:{color:c,size:8,symbol:"diamond"},showlegend:false})});
+ Plotly.react("cFrac",tr.map(t=>Object.assign({type:"scatter"},t)),base({xaxis:ax("Time (s)"),yaxis:ax("Rainout (% of release)",{rangemode:"tozero"})}),CFG("rainout_fraction"));}
+function fate(){const b=H[st.focus].droplet_bins_t0;if(!b){Plotly.purge("cFate");$("#cFate").textContent="No droplets at t = 0 (no liquid at the orifice, or impinging jet).";return}
+ const x=b.map(v=>v.D0_um);Plotly.react("cFate",[{type:"bar",x,y:b.map(v=>100*v.mass_weight*v.rain_frac),name:"Rains out",marker:{color:css("--s4")}},
+  {type:"bar",x,y:b.map(v=>100*v.mass_weight*(1-v.rain_frac)),name:"Evaporates / stays airborne",marker:{color:css("--s1")}}],
+  base({barmode:"stack",xaxis:ax("Initial droplet diameter (µm)",{type:"log"}),yaxis:ax("Share of jet liquid mass (%)"),hovermode:"closest"}),CFG("droplet_fate"));}
+function traj(){const b=H[st.focus].droplet_bins_t0;if(!b){Plotly.purge("cTraj");$("#cTraj").textContent="No droplets at t = 0.";return}
+ const tr=b.map((v,i)=>({type:"scatter",mode:"lines",x:v.path_xz.map(p=>p[0]),y:v.path_xz.map(p=>p[1]),name:`${f(v.D0_um,0)} µm`,showlegend:false,
+  line:{color:v.rain_frac>0?css("--s4"):css("--s1"),width:1.4,dash:v.rain_frac>0?"solid":"dot"},hovertemplate:`${f(v.D0_um,0)} µm · ${v.fate}<br>x %{x:.2f} m, z %{y:.2f} m<extra></extra>`}));
+ Plotly.react("cTraj",tr,base({hovermode:"closest",xaxis:ax("Downstream distance (m)",{rangemode:"tozero"}),yaxis:ax("Height (m)",{rangemode:"tozero"})}),CFG("trajectories"));}
+function evals(){const h=H[st.focus];$("#evDesc").textContent=`${h.hole_mm} mm hole: discharge state and droplet result at each evaluation time.`;
+ table($("#tEval"),["t (s)","Stagnation P (barg)","Stagnation T (°C)",`Rate (${UL()})`,"Regime","Jet T (°C)","Jet velocity (m/s)","Jet liquid (wt%)","SMD (micron)","Rainout of jet liquid","Rainout of release","Note"],
+ h.evaluations.map(e=>[f(e.t_s,0),f(e.P_stag_Pa/1e5-1.01325,2),f(C2(e.T_stag_K),1),f(e.rate_kg_s*U(),3),e.regime,f(C2(e.jet_T_K),1),f(e.jet_velocity_m_s,0),f(100*e.jet_liquid_mass_fraction,1),
+  e.droplet?f(e.droplet.SMD_m*1e6,0):"–",pc(e.liquid_rainout_fraction,1),pc(e.rainout_fraction,2),e.note||(e.droplet?e.droplet.regime:"")]),i=>i>0&&i<11&&i!==4);}
+function pool(){const t=H[st.focus].t0,c=t.pool_composition_mol;
+ if(!c){table($("#tPool"),["Pool feed"],[["No rainout at t = 0"]],()=>false);return}
+ table($("#tPool"),["Component","mol%"],[["Temperature (°C)",f(C2(t.pool_T_K),1)],...Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[nm(k),f(100*v,v<1e-3?4:2)])],i=>i===1);}
+function lists(){const Q=$("#qa");Q.replaceChildren();D.qa.forEach(q=>Q.append(el("li",{},el("span",{class:`pill ${q.status}`},q.status.toUpperCase()),el("span",{},`${q.check} — ${q.detail}`))));
+ const W=$("#warn");W.replaceChildren();(D.warnings.length?D.warnings:["None"]).forEach(w=>W.append(el("li",{},w)));
+ const A=$("#ass");A.replaceChildren();D.assumptions.forEach(a=>A.append(el("li",{},a)));
+ const dset=new Set(D.defaults_applied.map(d=>d.field)),I=D.inputs,rows=[["Source term",`${D.meta.source_term.file} (${(D.meta.source_term.results_sha256||"").slice(0,12)})`,"user"],
+  ["Ambient T (°C)",I.ambient.T_C,dset.has("ambient.T_C")?"default":"user"],["Relative humidity (%)",I.ambient.RH_pct,dset.has("ambient.RH_pct")?"default":"user"],
+  ["Ambient P (kPa)",I.ambient.P_kPa,dset.has("ambient.P_kPa")?"default":"user"],["Impingement",I.impingement?"yes":"no",dset.has("impingement")?"default":"user"],
+  ...Object.entries(I.method).map(([k,v])=>[`Method: ${k}`,v,dset.has(`method.${k}`)?"default":"user"])];
+ table($("#tIn"),["Field","Value","Tag"],rows,i=>false);
+ $("#foot").innerHTML=`Rainout ${D.meta.rainout_id} · input <code>${D.meta.input_sha256.slice(0,16)}</code> · results <code>${(D.meta.results_sha256||"").slice(0,16)}</code> · source term <code>${(D.meta.source_term.results_sha256||"").slice(0,12)}</code>`;}
+function render(){kpis();split();frac();fate();traj();evals();pool();}
+const S=$("#selHole");H.forEach((h,i)=>S.append(el("option",{value:i},`${h.hole_mm} mm`)));S.value=st.focus;S.onchange=()=>{st.focus=+S.value;render()};
+document.querySelectorAll("#segUnit button").forEach(b=>b.onclick=()=>{st.unit=b.dataset.v;document.querySelectorAll("#segUnit button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("#gMaj").onclick=e=>{st.maj=!st.maj;e.currentTarget.setAttribute("aria-pressed",st.maj);render()};
+$("#gMin").onclick=e=>{st.min=!st.min;e.currentTarget.setAttribute("aria-pressed",st.min);render()};
+$("#bTheme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";render()};
+const dl=(n,t,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove()};
+$("#bJson").onclick=()=>dl(`${D.meta.rainout_id}_rainout.json`,JSON.stringify(D,null,1),"application/json");
+$("#bCsv").onclick=()=>{const rows=[["hole_mm","t_s","rate_kg_s","rainout_fraction","rainout_rate_kg_s","airborne_rate_kg_s","rained_out_cum_kg"]];
+ H.forEach(h=>h.series.t_s.forEach((t,i)=>rows.push([h.hole_mm,t,h.series.rate_kg_s[i],h.series.rainout_fraction[i],h.series.rainout_rate_kg_s[i],h.series.airborne_rate_kg_s[i],h.series.rained_out_cum_kg[i]])));
+ dl(`${D.meta.rainout_id}_rainout.csv`,rows.map(r=>r.join(",")).join("\n"),"text/csv")};
+$("#bPrint").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{document.querySelectorAll(".chart").forEach(c=>Plotly.Plots.resize(c))});
+hero();summary();lists();render();
+</script>
+</body>
+</html>

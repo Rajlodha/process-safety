@@ -1,0 +1,19 @@
+{
+  "name": "ps-source-term",
+  "version": "0.6.0",
+  "description": "Process safety fluid definition, source term and rainout: stream table and flashes with per-stream hazard data; release rates, time-varying blowdown, flash and expanded jet state for gas, liquid and two-phase releases of multicomponent mixtures, airborne / rained-out split with pool feed; interactive HTML, Excel and PDF reports.",
+  "author": {
+    "name": "Rajlodha",
+    "url": "https://github.com/Rajlodha"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "process-safety",
+    "source-term",
+    "release-rate",
+    "blowdown",
+    "QRA",
+    "consequence-modelling"
+  ],
+  "repository": "https://github.com/Rajlodha/process-safety"
+}

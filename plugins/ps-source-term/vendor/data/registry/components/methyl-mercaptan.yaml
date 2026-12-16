@@ -1,0 +1,98 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: methyl-mercaptan
+name: Methyl mercaptan
+cas: 74-93-1
+formula: CH4S
+family: sulfur_compound
+flags:
+  flammable: true
+  toxic: true
+  inert: false
+aliases:
+- M-Mercaptan
+- Methyl mercaptan
+- Methanethiol
+- MeSH
+- CH3SH
+- METHYL-MERCAPTAN
+thermo_key: 74-93-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 48.1075
+  tb_K: 279.15
+  tc_K: 470.0
+  pc_Pa: 7230000.0
+  omega: 0.1488
+flammability:
+  lfl_vol_pct:
+    value: 4.1
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 3.9
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 21.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 21.8
+      source: nfpa497-2008
+  ait_C:
+    value: 340.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 23.926
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  idlh_ppm:
+    value: 150
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/74931.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/methyl-mercaptan-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [null, null, null, null, null]
+    aegl2: [40, 29, 23, 14, 7.3]
+    aegl3: [120, 86, 68, 43, 22]
+  probits:
+  - id: rivm
+    a: -11.3
+    b: 1.0
+    n: 2.0
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-05-04'
+    url: https://www.rivm.nl/methylmercaptaan
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

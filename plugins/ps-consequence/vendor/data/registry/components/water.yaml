@@ -1,0 +1,22 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: water
+name: Water
+cas: 7732-18-5
+formula: H2O
+family: inert
+flags:
+  flammable: false
+  toxic: false
+  inert: true
+aliases:
+- H2O
+- Water
+- WATER
+thermo_key: 7732-18-5
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 18.0153
+  tb_K: 373.124
+  tc_K: 647.096
+  pc_Pa: 22064000.0
+  omega: 0.3443

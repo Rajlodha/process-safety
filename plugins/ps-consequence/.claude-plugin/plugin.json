@@ -1,0 +1,22 @@
+{
+  "name": "ps-consequence",
+  "version": "0.2.0",
+  "description": "Process safety consequence modelling from ps-source-term results: jet fire (Chamberlain + API 521), pool fire (Thomas, Mudan & Croce), screening dispersion and flash fire, VCE (TNO Multi-Energy, BST, TNT) and BLEVE / fireball (CCPS) - distances, receptors, dose and lethality, contours, with interactive HTML, Excel and PDF reports.",
+  "author": {
+    "name": "Rajlodha",
+    "url": "https://github.com/Rajlodha"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "process-safety",
+    "consequence-modelling",
+    "jet-fire",
+    "pool-fire",
+    "flash-fire",
+    "dispersion",
+    "VCE",
+    "BLEVE",
+    "QRA"
+  ],
+  "repository": "https://github.com/Rajlodha/process-safety"
+}

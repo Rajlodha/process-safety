@@ -1,0 +1,88 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: ethylbenzene
+name: Ethylbenzene
+cas: 100-41-4
+formula: C8H10
+family: aromatic
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- E-Benzene
+- Ethylbenzene
+- EthylBenzene
+- ETHYLBENZENE
+thermo_key: 100-41-4
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 106.165
+  tb_K: 409.314
+  tc_K: 617.12
+  pc_Pa: 3622400.0
+  omega: 0.305
+flammability:
+  lfl_vol_pct:
+    value: 0.8
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 0.8
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 7.8
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 6.7
+      source: nfpa497-2008
+  ait_C:
+    value: 431.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 432.0
+      source: nfpa497-2008
+  flash_point_C:
+    value: 15.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 15.0
+      source: nfpa497-2008
+    - value: 23.0
+      source: serat-2017
+  lhv_MJ_kg:
+    value: 41.32
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  aegl_ppm:
+    status: interim
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/ethyl-benzene-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [33, 33, 33, 33, 33]
+    aegl2: [2900, 1600, 1100, 660, 580]
+    aegl3: [4700, 2600, 1800, 1000, 910]
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

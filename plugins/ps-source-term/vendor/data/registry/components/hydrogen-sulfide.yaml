@@ -1,0 +1,130 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: hydrogen-sulfide
+name: Hydrogen sulfide
+cas: 7783-06-4
+formula: H2S
+family: toxic_gas
+flags:
+  flammable: true
+  toxic: true
+  inert: false
+aliases:
+- H2S
+- Hydrogen sulfide
+- Hydrogen sulphide
+- HYDROGEN-SULFIDE
+thermo_key: 7783-06-4
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 34.0809
+  tb_K: 212.855
+  tc_K: 373.1
+  pc_Pa: 9000000.0
+  omega: 0.1005
+flammability:
+  lfl_vol_pct:
+    value: 4.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 4.0
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 45.5
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 44.0
+      source: nfpa497-2008
+  ait_C:
+    value: 260.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 260.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 15.2
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+    note: Medium by the 'all others' rule.
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  idlh_ppm:
+    value: 100
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7783064.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/hydrogen-sulfide-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [0.75, 0.6, 0.51, 0.36, 0.33]
+    aegl2: [41, 32, 27, 20, 17]
+    aegl3: [76, 59, 50, 37, 31]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 4
+    slot_dtl: 2000000000000.0
+    slod_dtl: 15000000000000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -7.87
+    b: 0.31
+    n: 6.52
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-01-17'
+    url: https://www.rivm.nl/waterstofsulfide
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: greenbook-2003
+    a: -11.5
+    b: 1.0
+    n: 1.9
+    c_unit: mg/m3
+    t_unit: min
+    status: superseded
+    default: false
+    source: pgs1-deel4-2003
+    note: Legacy Green Book relation (PGS 1 Deel 4, Tabel 2). Kept for comparison with older studies only.
+  - id: hse-derived
+    a: -30.028601
+    b: 1.1545706
+    n: 4
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

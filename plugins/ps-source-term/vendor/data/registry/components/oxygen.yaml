@@ -1,0 +1,22 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: oxygen
+name: Oxygen
+cas: 7782-44-7
+formula: O2
+family: oxidant
+flags:
+  flammable: false
+  toxic: false
+  inert: false
+aliases:
+- O2
+- Oxygen
+- OXYGEN
+thermo_key: 7782-44-7
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 31.9988
+  tb_K: 90.188
+  tc_K: 154.581
+  pc_Pa: 5043000.0
+  omega: 0.0222

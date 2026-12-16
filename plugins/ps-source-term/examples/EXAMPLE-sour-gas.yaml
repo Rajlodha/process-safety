@@ -1,0 +1,15 @@
+# Mock-up scenario shown to the user as a starting point. status: example blocks the run until the user confirms.
+case_id: EX-SOUR-01
+status: example
+title: Sour natural gas (4.5% H2S) - example scenario
+fluid: {preset: sour_natural_gas_4.5pct_H2S}
+conditions: {P_barg: 70, T_C: 40}
+inventory: {volume_m3: 50}
+release: {hole_mm: [5, 25, 100], location: pipe, orientation: horizontal, elevation_m: 1.0}
+isolation:
+  esd_s: 30
+  bdv: {orifice_mm: 50, delay_after_esd_s: 30}
+options:
+  representative:
+    - {at_s: 0}
+    - {from_s: 0, to_s: 600}

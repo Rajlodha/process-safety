@@ -1,0 +1,12 @@
+# Rainout defaults (tagged 'default' in all outputs)
+ambient:
+  T_C: {value: 20.0, source: "Author default - ambient air temperature"}
+  RH_pct: {value: 70.0, source: "Author default - relative humidity"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+method:
+  droplet_size: {value: jip, source: "JIP Phase III correlation (Witlox et al. 2010) as documented in the JRC ADAM technical guide (2017)"}
+  flow_length_mm: {value: 10.0, source: "Author default - flow path length through the hole (wall thickness); L/d clipped to 0.1-50"}
+  We_crit: {value: 12.5, source: "Critical Weber number for the 'weber' option; literature range 10-15 (CCPS RELEASE 10-14, ADAM 15)"}
+  sigma_g: {value: 1.4, source: "Log-normal geometric standard deviation (CCPS RELEASE / CREARE; ADAM default)"}
+  n_bins: {value: 15, source: "Author default - droplet size classes"}
+  t_flight_max_s: {value: 600.0, source: "Author default - droplets still airborne after this time count as airborne"}

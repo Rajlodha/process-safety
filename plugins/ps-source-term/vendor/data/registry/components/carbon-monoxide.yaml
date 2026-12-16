@@ -1,0 +1,128 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: carbon-monoxide
+name: Carbon monoxide
+cas: 630-08-0
+formula: CO
+family: toxic_gas
+flags:
+  flammable: true
+  toxic: true
+  inert: false
+aliases:
+- CO
+- Carbon monoxide
+- CARBON-MONOXIDE
+thermo_key: 630-08-0
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 28.0101
+  tb_K: 81.638
+  tc_K: 132.86
+  pc_Pa: 3494000.0
+  omega: 0.0497
+flammability:
+  lfl_vol_pct:
+    value: 10.9
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 12.5
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 74.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 74.0
+      source: nfpa497-2008
+  ait_C:
+    value: 607.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 609.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 10.102
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: low
+    source: cavanagh-2009-bst
+    rule: named
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  idlh_ppm:
+    value: 1200
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/630080.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/carbon-monoxide-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [null, null, null, null, null]
+    aegl2: [420, 150, 83, 33, 27]
+    aegl3: [1700, 600, 330, 150, 130]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 1
+    slot_dtl: 40125.0
+    slod_dtl: 57000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -15.9
+    b: 1.11
+    n: 1.81
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-05-04'
+    url: https://www.rivm.nl/koolmonoxide
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: greenbook-2003
+    a: -7.4
+    b: 1.0
+    n: 1.0
+    c_unit: mg/m3
+    t_unit: min
+    status: superseded
+    default: false
+    source: pgs1-deel4-2003
+    note: Legacy Green Book relation (PGS 1 Deel 4, Tabel 2). Kept for comparison with older studies only.
+  - id: hse-derived
+    a: -67.56876
+    b: 6.6267959
+    n: 1
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

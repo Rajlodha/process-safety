@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consequence Report</title>
+<style>
+/*__CSS__*/
+.kpis{grid-template-columns:repeat(5,1fr)}
+.chart.sq{height:520px}
+.banner{margin-top:14px;border:1px solid var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="hero-top">
+  <div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="sub" id="subtitle"></div><div class="badges" id="badges"></div></div>
+  <div class="actions" id="actions"><button class="btn" id="bTheme" type="button">Toggle theme</button><button class="btn" id="bJson" type="button">Results JSON</button><button class="btn" id="bPrint" type="button">Print / PDF</button></div>
+</div></div></header>
+<div class="wrap"><section class="kpis" id="kpis"></section><div id="banners"></div></div>
+<nav class="controls"><div class="wrap">
+  <div class="cg" id="viewCg"><span class="lab" id="viewLab">View</span><select id="selView"></select></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Log axes</span><div class="seg" id="segY"><button type="button" data-v="log" aria-pressed="true">Log</button><button type="button" data-v="linear" aria-pressed="false">Linear</button></div></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Grid</span><button class="tog" id="gMaj" aria-pressed="true" type="button"><span class="sw"></span>Major</button><button class="tog" id="gMin" aria-pressed="true" type="button"><span class="sw"></span>Minor</button></div>
+</div></nav>
+<main><div class="wrap" id="main"></div></main>
+<footer><div class="wrap"><div id="foot"></div><div>Deterministic output · identical input gives identical file</div></div></footer>
+<script>/*__PLOTLY__*/</script>
+<script>
+const D=/*__DATA__*/;const R=D.report;
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const st={view:R.default_view||0,ylog:true,maj:true,min:true};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==="html"?e.innerHTML=y:e.setAttribute(x,y);k.forEach(c=>e.append(c));return e};
+const col=c=>typeof c==="string"&&c.startsWith("--")?css(c):c;
+const deep=o=>Array.isArray(o)?o.map(deep):(o&&typeof o==="object")?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,deep(v)])):col(o);
+const fmt=v=>{if(v==null||v==="")return"–";if(typeof v!=="number")return String(v);const a=Math.abs(v);
+ if(a===0)return"0";if(a>=1e5||a<1e-3)return v.toExponential(2);const d=a>=100?0:a>=10?1:a>=1?2:3;return v.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d})};
+const ax=(o={})=>Object.assign({showgrid:st.maj,gridcolor:css("--grid-major"),zeroline:false,linecolor:css("--axis"),tickfont:{color:css("--ink2"),size:11},minor:{showgrid:st.min,gridcolor:css("--grid-minor")},automargin:true},o);
+function head(){$("#eyebrow").textContent=R.eyebrow;$("#title").textContent=R.title;$("#subtitle").textContent=R.subtitle||"";document.title=R.title;
+ const b=$("#badges");(R.badges||[]).forEach(([k,v])=>b.append(el("span",{class:"badge"},`${k}: ${v}`)));
+ (R.banners||[]).forEach(t=>$("#banners").append(el("div",{class:"banner"},t)));
+ (R.downloads||[]).forEach(d=>{const bt=el("button",{class:"btn",type:"button"},d.label);bt.onclick=()=>dl(d.filename,d.content,d.mime);$("#actions").insertBefore(bt,$("#bJson"))});
+ $("#viewLab").textContent=R.view_label||"View";const S=$("#selView");R.views.forEach((v,i)=>S.append(el("option",{value:i},v.label)));S.value=st.view;
+ if(R.views.length<2)$("#viewCg").style.display="none";S.onchange=()=>{st.view=+S.value;render()};
+ $("#foot").innerHTML=R.footer||"";}
+function kpis(v){const K=$("#kpis");K.replaceChildren();(v.kpis||[]).forEach(k=>K.append(el("div",{class:"kpi"},el("div",{class:"k"},k.k),el("div",{class:"v",html:`${typeof k.v==="number"?fmt(k.v):k.v}${k.u?`<small>${k.u}</small>`:""}`}),el("div",{class:"n"},k.n||""))));}
+function table(s){const T=el("table");T.append(el("thead",{},el("tr",{},...s.cols.map((c,i)=>el("th",{class:s.num&&s.num[i]?"num":""},c)))));const tb=el("tbody");
+ s.rows.forEach(r=>tb.append(el("tr",{},...r.map((x,i)=>el("td",{class:s.num&&s.num[i]?"num":""},typeof x==="number"?fmt(x):(x==null?"–":String(x)))))));T.append(tb);return el("div",{class:"scroll"},T);}
+function chart(s,id){const d=el("div",{class:"chart"+(s.square?" sq":""),id});setTimeout(()=>draw(s,id),0);return d;}
+function draw(s,id){const L=s.layout||{},xs=L.x||{},ys=L.y||{};const logy=ys.log_toggle&&st.ylog,logx=xs.log_toggle&&st.ylog;
+ const lay={paper_bgcolor:css("--surface"),plot_bgcolor:css("--plot"),font:{family:"Inter, Segoe UI, Arial",color:css("--ink")},margin:{l:64,r:L.y2?60:18,t:10,b:52},
+  legend:{orientation:"h",y:-0.22,font:{size:11.5}},hovermode:L.hovermode||"closest",
+  xaxis:ax(Object.assign({title:{text:xs.title||"",font:{size:12,color:css("--ink2")}}},xs.type?{type:xs.type}:{},logx?{type:"log"}:{},xs.range?{range:xs.range}:{},xs.rangemode?{rangemode:xs.rangemode}:{})),
+  yaxis:ax(Object.assign({title:{text:ys.title||"",font:{size:12,color:css("--ink2")}}},ys.type?{type:ys.type}:{},logy?{type:"log"}:{},ys.range&&!logy?{range:ys.range}:{},ys.rangemode&&!logy?{rangemode:ys.rangemode}:{},s.square?{scaleanchor:"x",scaleratio:1}:{})),
+  shapes:deep(s.shapes||[]),annotations:deep(s.annotations||[])};
+ if(L.y2)lay.yaxis2=Object.assign(ax({title:{text:L.y2.title,font:{size:12,color:css("--ink2")}}}),{overlaying:"y",side:"right",showgrid:false,rangemode:"tozero"});
+ const tr=deep(s.traces).map(t=>{const u=Object.assign({},t);if(logy&&u.y&&u.type!=="heatmap"&&u.type!=="contour")u.y=u.y.map(v=>v==null?null:Math.max(v,ys.floor||1e-4));return u});
+ Plotly.react(id,tr,lay,{displaylogo:false,responsive:true,toImageButtonOptions:{format:"png",scale:2,filename:`${R.file_stem}_${id}`}});}
+function section(s,i){const c=el("section",{class:"card"+(s.full?" full":"")},el("h2",{},s.title||""));if(s.desc)c.append(el("p",{class:"desc"},s.desc));
+ if(s.type==="table")c.append(table(s));else if(s.type==="chart")c.append(chart(s,`c${st.view}_${i}`));
+ else if(s.type==="qa"){const u=el("ul",{class:"qa"});s.items.forEach(q=>u.append(el("li",{},el("span",{class:`pill ${q.status}`},q.status.toUpperCase()),el("span",{},`${q.check} — ${q.detail}`))));c.append(u);
+  if(s.warnings){c.append(el("h2",{style:"margin-top:14px"},"Warnings"));const w=el("ul",{class:"plain"});(s.warnings.length?s.warnings:["None"]).forEach(x=>w.append(el("li",{},x)));c.append(w);}}
+ else if(s.type==="list"){const u=el("ul",{class:"plain"});s.items.forEach(x=>u.append(el("li",{},x)));c.append(u);}
+ return c;}
+function layout(secs,off){const M=el("div");let pair=null;secs.forEach((s,i)=>{const c=section(s,off+i);if(s.full){if(pair){M.append(pair);pair=null}c.classList.add("full");M.append(c);}
+  else{if(!pair){pair=el("div",{class:"grid2"})}pair.append(c);if(pair.children.length===2){M.append(pair);pair=null}}});if(pair)M.append(pair);return M;}
+function render(){const v=R.views[st.view];kpis(v);const M=$("#main");M.replaceChildren();M.append(layout(v.sections||[],0));M.append(layout(R.common||[],100));}
+document.querySelectorAll("#segY button").forEach(b=>b.onclick=()=>{st.ylog=b.dataset.v==="log";document.querySelectorAll("#segY button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("#gMaj").onclick=e=>{st.maj=!st.maj;e.currentTarget.setAttribute("aria-pressed",st.maj);render()};
+$("#gMin").onclick=e=>{st.min=!st.min;e.currentTarget.setAttribute("aria-pressed",st.min);render()};
+$("#bTheme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";render()};
+const dl=(n,t,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove()};
+$("#bJson").onclick=()=>{const c=Object.assign({},D);delete c.report;dl(`${R.file_stem}.json`,JSON.stringify(c,null,1),"application/json")};
+$("#bPrint").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{document.querySelectorAll(".chart").forEach(c=>Plotly.Plots.resize(c))});
+head();render();
+</script>
+</body>
+</html>

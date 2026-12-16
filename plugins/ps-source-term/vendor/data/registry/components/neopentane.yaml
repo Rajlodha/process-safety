@@ -1,0 +1,60 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: neopentane
+name: Neopentane
+cas: 463-82-1
+formula: C5H12
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- Neopentane
+- 22-Mpropane
+- 2,2-Dimethylpropane
+- NEOPENTANE
+thermo_key: 463-82-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 72.1488
+  tb_K: 282.655
+  tc_K: 433.74
+  pc_Pa: 3196000.0
+  omega: 0.1961
+flammability:
+  lfl_vol_pct:
+    value: 1.4
+    source: nfpa497-2008
+    quality: primary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 8.3
+    source: nfpa497-2008
+    quality: primary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 450.0
+    source: nfpa497-2008
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 45.049
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

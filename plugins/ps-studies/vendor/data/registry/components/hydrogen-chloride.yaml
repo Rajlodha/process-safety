@@ -1,0 +1,72 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: hydrogen-chloride
+name: Hydrogen chloride
+cas: 7647-01-0
+formula: ClH
+family: toxic_gas
+flags:
+  flammable: false
+  toxic: true
+  inert: false
+aliases:
+- HCl
+- Hydrogen chloride
+- HYDROGEN-CHLORIDE
+thermo_key: 7647-01-0
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 36.4609
+  tb_K: 188.173
+  tc_K: 324.68
+  pc_Pa: 8313500.0
+  omega: 0.129
+toxicity:
+  idlh_ppm:
+    value: 50
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7647010.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/hydrogen-chloride-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [1.8, 1.8, 1.8, 1.8, 1.8]
+    aegl2: [100, 43, 22, 11, 11]
+    aegl3: [620, 210, 100, 26, 26]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 1
+    slot_dtl: 23700.0
+    slod_dtl: 76500.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -17.1
+    b: 1.46
+    n: 1.37
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2017-06-06'
+    url: https://www.rivm.nl/waterstofchloride
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: hse-derived
+    a: -17.324235
+    b: 1.9852507
+    n: 1
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

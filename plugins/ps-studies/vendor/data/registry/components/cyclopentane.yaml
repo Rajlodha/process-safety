@@ -1,0 +1,62 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: cyclopentane
+name: Cyclopentane
+cas: 287-92-3
+formula: C5H10
+family: naphthene
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- Cyclopentane
+- CyC5
+- CYCLOPENTANE
+thermo_key: 287-92-3
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 70.1329
+  tb_K: 322.4
+  tc_K: 511.72
+  pc_Pa: 4582800.0
+  omega: 0.202
+flammability:
+  lfl_vol_pct:
+    value: 1.4
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 8.7
+    source: wikidata
+    quality: secondary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 320.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: -37.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  lhv_MJ_kg:
+    value: 44.202
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

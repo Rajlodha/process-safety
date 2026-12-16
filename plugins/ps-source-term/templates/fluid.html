@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid Definition Report</title>
+<style>
+/*__CSS__*/
+.hmb{font-size:12.5px}.hmb th,.hmb td{white-space:nowrap}.hmb td:first-child,.hmb th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;font-weight:600;color:var(--ink2)}
+.hmb tr.grp td{background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);font-weight:700}
+.hmb th.sid{color:var(--ink);font-size:12.5px;text-transform:none;letter-spacing:0}.hmb th small{display:block;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;max-width:160px;white-space:normal}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.note{font-size:12px;color:var(--ink2);margin:6px 0 2px}
+.kpis{grid-template-columns:repeat(5,1fr)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="hero-top">
+  <div><div class="eyebrow">Process Safety · Fluid Definition</div><h1 id="title">Fluid Definition</h1><div class="sub" id="subtitle"></div><div class="badges" id="badges"></div></div>
+  <div class="actions"><button class="btn" id="bTheme" type="button">Toggle theme</button><button class="btn" id="bCsv" type="button">Stream table CSV</button>
+  <button class="btn" id="bJson" type="button">Fluid JSON</button><button class="btn" id="bPrint" type="button">Print / PDF</button></div>
+</div></div></header>
+<div class="wrap"><section class="kpis" id="kpis"></section></div>
+<nav class="controls"><div class="wrap">
+  <div class="cg"><span class="lab">Composition</span><div class="seg" id="segBasis"><button type="button" data-v="mol" aria-pressed="true">mol%</button><button type="button" data-v="mass" aria-pressed="false">wt%</button></div></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Streams</span><span id="chips"></span></div>
+  <div class="sep"></div>
+  <div class="cg"><span class="lab">Grid</span><button class="tog" id="gMaj" aria-pressed="true" type="button"><span class="sw"></span>Major</button><button class="tog" id="gMin" aria-pressed="true" type="button"><span class="sw"></span>Minor</button></div>
+</div></nav>
+<main><div class="wrap">
+  <section class="card full"><h2>Stream table</h2><p class="desc">H&amp;MB layout: one column per stream. F1-F3 are the phases at the stated P, T; F4-F6 come from an adiabatic flash of the feed to 1 atm at rest; X-streams are extra flashes.</p>
+    <div class="scroll"><table class="hmb" id="tStreams"></table></div><div id="sNotes"></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Phase split</h2><p class="desc">Mass fraction of the feed in each phase, at each condition.</p><div class="chart" id="cSplit"></div></section>
+    <section class="card"><h2>Phase envelope</h2><p class="desc" id="envDesc">Dew and bubble lines with the feed, extra-flash and 1 atm flash points.</p><div class="chart" id="cEnv"></div></section>
+  </div>
+  <section class="card full"><h2>Composition by stream</h2><p class="desc">How each component distributes between the streams (cell text = value; colour = log scale). Toxic components marked ☠.</p><div class="chart tall" id="cComp"></div></section>
+  <section class="card full"><h2>Hazard data by stream</h2><p class="desc" id="hzDesc"></p><div class="scroll"><table id="tHaz"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Composition check</h2><p class="desc">Typed labels mapped to the component registry; nothing is guessed.</p><div class="scroll"><table id="tChk"></table></div></section>
+    <section class="card"><h2>Quality checks</h2><ul class="qa" id="qa"></ul><h2 style="margin-top:14px">Warnings</h2><ul class="plain" id="warn"></ul></section>
+  </div>
+  <section class="card full"><h2>Assumptions</h2><ul class="plain" id="ass"></ul></section>
+</div></main>
+<footer><div class="wrap"><div id="foot"></div><div>Deterministic output · identical input gives identical file</div></div></footer>
+<script>/*__PLOTLY__*/</script>
+<script>
+const D=/*__DATA__*/;
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S=D.streams,st={basis:"mol",on:S.map(()=>true),maj:true,min:true};
+const C2=k=>k-273.15,bar=p=>p/1e5-1.01325;
+const f=(v,d=2)=>v==null||!isFinite(v)?"–":Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const g=(v)=>v==null?"–":(Math.abs(v)>=1e5||Math.abs(v)<1e-3&&v!==0?Number(v).toExponential(2):Number(v).toPrecision(4));
+const CID={};D.check_table.forEach(r=>{if(r.id)CID[r.id]=r.name});
+const nm=id=>CID[id]||id.replace(/-/g," ").replace(/^./,c=>c.toUpperCase());
+const PH={gas:"--s1",liquid:"--s4",water:"--s3"};
+const phCol=s=>s.phase.includes("+")?"--ink2":(PH[s.phase]||"--ink2");
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==="html"?e.innerHTML=y:e.setAttribute(x,y);k.forEach(c=>e.append(c));return e};
+
+function hero(){const m=D.meta;$("#title").textContent=`Fluid ${m.fluid_id}`;
+ $("#subtitle").textContent=`${m.title||""} · ${f(bar(D.conditions.P_Pa),1)} barg, ${f(C2(D.conditions.T_K),1)} °C · ${D.conditions.phase}`;
+ const b=$("#badges");[["Status",m.status],...(m.preset?[["PRESET",m.preset]]:[]),...(m.source?[["Source",m.source]]:[]),["Registry",m.registry.version],["Engine",m.engine]]
+  .forEach(([k,v])=>b.append(el("span",{class:"badge"},`${k}: ${v}`)));}
+function kpis(){const K=$("#kpis"),F0=S[0],fl=D.flash_1atm||{},hz=F0.hazards;
+ const tox=hz.probit?nm(hz.probit.governing_component):(hz.toxic_components.length?"no probit":"none");
+ [["Phase at P, T",D.conditions.phase,"",`${f(100*D.conditions.liquid_mass_fraction,1)} wt% liquid`],
+  [F0.wet_dew_point_K?"HC dew point at P":"Dew point at P",F0.dew_point_K?f(C2(F0.dew_point_K),1):"–","°C",F0.margin_to_dew_point_K!=null?`feed is ${f(Math.abs(F0.margin_to_dew_point_K),1)} K ${F0.margin_to_dew_point_K<0?"below":"above"} it`:""],
+  ["Flash to 1 atm",fl.T_K?f(C2(fl.T_K),1):"–","°C",fl.T_K?`${f(100*(1-fl.vapour_mole_fraction),2)} mol% stays liquid`:""],
+  ["LFL of feed",hz.LFL_vol_pct!=null?f(hz.LFL_vol_pct,2):"–","vol%",hz.UFL_vol_pct!=null?`UFL ${f(hz.UFL_vol_pct,1)} vol%`:""],
+  ["Governing toxic",tox,"",hz.probit?(hz.probit.lethal_reachable_60min===false?"LC50 60 min not reachable (> 100% of feed)":`LC50 60 min ${g(hz.probit.LC50_60min_ppm_of_stream)} ppm of feed`):(hz.toxic_components.length?"AEGL hazard index only":"no toxic components")]]
+ .forEach(([k,v,u,n])=>K.append(el("div",{class:"kpi"},el("div",{class:"k"},k),el("div",{class:"v",html:`${v}${u?`<small>${u}</small>`:""}`}),el("div",{class:"n"},n))));}
+function chips(){const c=$("#chips");S.forEach((s,i)=>{const b=el("button",{class:"chip",type:"button","aria-pressed":"true",title:s.name},el("i",{style:`border-color:var(${phCol(s)})`}),s.id);
+ b.onclick=()=>{st.on[i]=!st.on[i];b.setAttribute("aria-pressed",st.on[i]);render()};c.append(b)});}
+const vis=()=>S.filter((_,i)=>st.on[i]);
+function streams(){const T=$("#tStreams");T.replaceChildren();const V=vis(),comp=st.basis==="mol"?"composition_mol":"composition_mass";
+ const head=el("tr",{},el("th",{},"Stream"));V.forEach(s=>head.append(el("th",{class:"num sid",html:`<span class="dot" style="background:var(${phCol(s)})"></span>${s.id}<small>${s.name}</small>`})));T.append(el("thead",{},head));
+ const tb=el("tbody");const grp=t=>{const r=el("tr",{class:"grp"},el("td",{},t));V.forEach(()=>r.append(el("td")));tb.append(r)};
+ const row=(lab,fn)=>{const r=el("tr",{},el("td",{},lab));V.forEach(s=>r.append(el("td",{class:"num"},fn(s))));tb.append(r)};
+ grp("Conditions");row("Phase",s=>s.phase);row("Pressure (barg)",s=>f(bar(s.P_Pa),2));row("Temperature (°C)",s=>f(C2(s.T_K),1));
+ row("Fraction of feed (mol%)",s=>f(100*s.fraction_mol_of_feed,3));row("Fraction of feed (wt%)",s=>f(100*s.fraction_mass_of_feed,3));
+ grp("Properties");row("Molecular weight (g/mol)",s=>f(s.MW_g_mol,2));row("Density (kg/m³)",s=>f(s.density_kg_m3,2));row("Z factor",s=>s.Z!=null?f(s.Z,4):"–");
+ row("Cp (kJ/kg·K)",s=>s.Cp_J_kgK!=null?f(s.Cp_J_kgK/1000,3):"–");row("Viscosity (cP)",s=>s.viscosity_Pa_s!=null?f(s.viscosity_Pa_s*1000,4):"–");
+ row(S[0].wet_dew_point_K?"HC dew / bubble point at P, water-free (°C)":"Dew / bubble point at P (°C)",s=>s.id==="F0"?`${s.dew_point_K?f(C2(s.dew_point_K),1):"–"} / ${s.bubble_point_K?f(C2(s.bubble_point_K),1):"–"}`:"–");
+ row("Bubble point at 1 atm (°C)",s=>s.bubble_point_1atm_K?f(C2(s.bubble_point_1atm_K),1):"–");
+ grp(`Composition (${st.basis==="mol"?"mol%":"wt%"})`);
+ const ids=Object.keys(S[0][comp]);ids.forEach(id=>row(nm(id)+(isTox(id)?" ☠":""),s=>{const v=s[comp][id];return v?f(100*v,v<1e-4?6:4):"–"}));
+ row("Total",s=>f(100*Object.values(s[comp]).reduce((a,b)=>a+b,0),3));T.append(tb);
+ const N=$("#sNotes");N.replaceChildren();V.forEach(s=>s.notes.forEach(n=>N.append(el("p",{class:"note"},`${s.id}: ${n}`))));}
+const TOX=new Set(S.flatMap(s=>s.hazards.toxic_components||[]));const isTox=id=>TOX.has(id);
+function hazards(){const T=$("#tHaz");T.replaceChildren();const V=vis();
+ $("#hzDesc").textContent=`Per stream, as vapour (liquid streams fully vaporised). AEGL values for ${D.aegl_t_min} min exposure, additive over toxic components. Probit concentrations in ppm of the stream.`;
+ const cols=["Stream","Phase","Flammable","LFL / UFL (vol%)","LHV (MJ/kg)","VCE reactivity","Toxic components (mol%)","Governing probit","LC50 60 min (ppm of stream)",`AEGL-2 / AEGL-3 ${D.aegl_t_min} min (ppm)`,"Burning rate (kg/m²·s)"];
+ T.append(el("thead",{},el("tr",{},...cols.map((c,i)=>el("th",{class:i>2?"num":""},c)))));const tb=el("tbody");
+ V.forEach(s=>{const h=s.hazards,tx=Object.entries(h.toxic_mol_pct||{}).map(([k,v])=>`${nm(k)} ${g(v)}`).join(", ")||"–";
+  const r=[`${s.id} ${s.name}`,s.phase,h.flammable?"yes":"no",h.LFL_vol_pct!=null?`${f(h.LFL_vol_pct,2)} / ${f(h.UFL_vol_pct,1)}`:"–",h.LHV_MJ_kg!=null?f(h.LHV_MJ_kg,1):"–",h.vce_reactivity||"–",tx,
+   h.probit?`${nm(h.probit.governing_component)} (${h.probit.set})`:(h.tox_note?"indicative only":"–"),h.probit?(h.probit.lethal_reachable_60min===false?"not reachable (> 100%)":g(h.probit.LC50_60min_ppm_of_stream)):"–",
+   (h.AEGL2_ppm!=null||h.AEGL3_ppm!=null)?`${g(h.AEGL2_ppm)} / ${g(h.AEGL3_ppm)}`:"–",h.burning_rate_kg_m2s!=null?f(h.burning_rate_kg_m2s,3):"–"];
+  tb.append(el("tr",{},...r.map((v,i)=>el("td",{class:i>2?"num":""},v))))});T.append(tb);}
+function check(){const T=$("#tChk");T.replaceChildren();const u=D.inputs.basis==="mole"?"mol%":"wt%";
+ T.append(el("thead",{},el("tr",{},...["Typed","Matched component",u,"Normalised","Flags"].map((c,i)=>el("th",{class:i>1&&i<4?"num":""},c)))));const tb=el("tbody");
+ D.check_table.forEach(r=>tb.append(el("tr",{},el("td",{},r.typed),el("td",{},r.name||"–"),el("td",{class:"num"},g(r.value)),el("td",{class:"num"},f(r.normalised_pct,3)),el("td",{},r.flags||"–"))));T.append(tb);}
+function lists(){const Q=$("#qa");Q.replaceChildren();D.qa.forEach(q=>Q.append(el("li",{},el("span",{class:`pill ${q.status}`},q.status.toUpperCase()),el("span",{},`${q.check} — ${q.detail}`))));
+ const W=$("#warn");W.replaceChildren();(D.warnings.length?D.warnings:["None"]).forEach(w=>W.append(el("li",{},w)));
+ const A=$("#ass");A.replaceChildren();D.assumptions.forEach(a=>A.append(el("li",{},a)));
+ $("#foot").innerHTML=`Fluid ${D.meta.fluid_id} · input <code>${D.meta.input_sha256.slice(0,16)}</code> · results <code>${(D.meta.results_sha256||"").slice(0,16)}</code> · registry <code>${D.meta.registry.fingerprint_sha256.slice(0,12)}</code>`;}
+const ax=(t,o={})=>Object.assign({title:{text:t,font:{size:12,color:css("--ink2")}},showgrid:st.maj,gridcolor:css("--grid-major"),zeroline:false,linecolor:css("--axis"),tickfont:{color:css("--ink2"),size:11},
+ minor:{showgrid:st.min,gridcolor:css("--grid-minor")},automargin:true},o);
+const base=o=>Object.assign({paper_bgcolor:css("--surface"),plot_bgcolor:css("--plot"),font:{family:"Inter, Segoe UI, Arial",color:css("--ink")},margin:{l:60,r:18,t:10,b:50},
+ legend:{orientation:"h",y:-0.22,font:{size:11.5}},hoverlabel:{font:{size:12}}},o);
+const CFG=n=>({displaylogo:false,responsive:true,toImageButtonOptions:{format:"png",scale:2,filename:`${D.meta.fluid_id}_${n}`}});
+function split(){const conds=[{lab:`Feed ${f(bar(D.conditions.P_Pa),0)} barg`,ids:["F1","F2","F3"]},...D.extra_flashes.map((e,i)=>({lab:`${e.label} ${f(bar(e.P_Pa),0)} barg`,ids:[`X${i+1}-G`,`X${i+1}-L`,`X${i+1}-W`]})),
+ ...(D.flash_1atm&&D.flash_1atm.T_K?[{lab:"Flash to 1 atm",ids:["F4","F5","F6"]}]:[])];
+ const by=Object.fromEntries(S.map(s=>[s.id,s]));
+ const tr=[["gas","Gas","--s1"],["liquid","HC liquid","--s4"],["water","Free water","--s3"]].map(([k,n,c],j)=>({type:"bar",name:n,marker:{color:css(c)},x:conds.map(q=>q.lab),
+  y:conds.map(q=>{const s=by[q.ids[j]];return s?100*s.fraction_mass_of_feed:0}),hovertemplate:"%{x}<br>"+n+": %{y:.3f} wt%<extra></extra>",
+  text:conds.map(q=>{const s=by[q.ids[j]];return s&&s.fraction_mass_of_feed>0.02?f(100*s.fraction_mass_of_feed,1):""}),textposition:"inside"}));
+ Plotly.react("cSplit",tr,base({barmode:"stack",xaxis:ax(""),yaxis:ax("Mass fraction of feed (wt%)",{range:[0,100]})}),CFG("phase_split"));}
+function env(){const E=D.phase_envelope;if(!E){$("#cEnv").textContent="Phase envelope not computed";return}
+ const tr=[{x:E.dew.map(p=>C2(p[1])),y:E.dew.map(p=>bar(p[0])),name:"Dew line",mode:"lines+markers",line:{color:css("--s1"),width:2.2},marker:{size:4}},
+  {x:E.bubble.map(p=>C2(p[1])),y:E.bubble.map(p=>bar(p[0])),name:"Bubble line",mode:"lines+markers",line:{color:css("--s2"),width:2.2},marker:{size:4}},
+  {x:E.operating_points.map(p=>C2(p.T_K)),y:E.operating_points.map(p=>bar(p.P_Pa)),text:E.operating_points.map(p=>p.label),name:"Conditions",mode:"markers+text",textposition:"top left",
+   marker:{size:10,symbol:"diamond",color:css("--ink"),line:{color:css("--surface"),width:1.5}},textfont:{size:11,color:css("--ink2")}}];
+ if(E.cricondentherm_approx)tr.push({x:[C2(E.cricondentherm_approx[1])],y:[bar(E.cricondentherm_approx[0])],name:"Cricondentherm (approx.)",mode:"markers",marker:{size:9,symbol:"circle-open",color:css("--s1"),line:{width:2}}});
+ $("#envDesc").textContent="Dew and bubble lines with the feed, extra-flash and 1 atm flash points. "+(E.notes||[]).join(" ");
+ Plotly.react("cEnv",tr.map(t=>Object.assign({type:"scatter",hovertemplate:"%{x:.1f} °C, %{y:.1f} barg<extra>%{fullData.name}</extra>"},t)),base({hovermode:"closest",xaxis:ax("Temperature (°C)"),yaxis:ax("Pressure (barg)",{rangemode:"tozero"})}),CFG("phase_envelope"));}
+function comp(){const V=vis(),key=st.basis==="mol"?"composition_mol":"composition_mass",ids=Object.keys(S[0][key]);
+ const z=ids.map(id=>V.map(s=>s[key][id]?100*s[key][id]:null)),zl=z.map(r=>r.map(v=>v?Math.log10(v):null));
+ Plotly.react("cComp",[{type:"heatmap",x:V.map(s=>`${s.id}`),y:ids.map(id=>nm(id)+(isTox(id)?" ☠":"")),z:zl,text:z.map(r=>r.map(v=>v==null?"":v>=10?v.toFixed(1):v>=0.01?v.toPrecision(2):v.toExponential(0))),
+  texttemplate:"%{text}",textfont:{size:10.5},customdata:z,hovertemplate:"%{y} in %{x}: %{customdata:.4g} "+(st.basis==="mol"?"mol%":"wt%")+"<extra></extra>",
+  colorscale:[[0,css("--surface-2")],[0.5,"#9ec5f0"],[1,"#2a78d6"]],zmin:-4,zmax:2,showscale:true,xgap:2,ygap:2,
+  colorbar:{title:{text:st.basis==="mol"?"mol%":"wt%",font:{size:11}},tickvals:[-4,-2,0,2],ticktext:["0.0001","0.01","1","100"],thickness:10}}],
+  base({margin:{l:150,r:20,t:34,b:20},xaxis:{side:"top",tickfont:{size:12,color:css("--ink")}},yaxis:{autorange:"reversed",tickfont:{size:11.5,color:css("--ink2")}}}),CFG("composition"));}
+function render(){streams();hazards();split();env();comp();}
+document.querySelectorAll("#segBasis button").forEach(b=>b.onclick=()=>{st.basis=b.dataset.v;document.querySelectorAll("#segBasis button").forEach(x=>x.setAttribute("aria-pressed",x===b));streams();comp();});
+$("#gMaj").onclick=e=>{st.maj=!st.maj;e.currentTarget.setAttribute("aria-pressed",st.maj);split();env()};
+$("#gMin").onclick=e=>{st.min=!st.min;e.currentTarget.setAttribute("aria-pressed",st.min);split();env()};
+$("#bTheme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";render()};
+const dl=(n,t,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove()};
+$("#bJson").onclick=()=>dl(`${D.meta.fluid_id}_fluid.json`,JSON.stringify(D,null,1),"application/json");
+$("#bCsv").onclick=()=>{const ids=Object.keys(S[0].composition_mol),h=["property",...S.map(s=>s.id)],rows=[h,["name",...S.map(s=>s.name)],["phase",...S.map(s=>s.phase)],
+ ["P_barg",...S.map(s=>bar(s.P_Pa))],["T_C",...S.map(s=>C2(s.T_K))],["fraction_mol_of_feed",...S.map(s=>s.fraction_mol_of_feed)],["fraction_mass_of_feed",...S.map(s=>s.fraction_mass_of_feed)],
+ ["MW",...S.map(s=>s.MW_g_mol)],["density_kg_m3",...S.map(s=>s.density_kg_m3)],...ids.map(id=>[`mol_frac_${id}`,...S.map(s=>s.composition_mol[id]||0)])];
+ dl(`${D.meta.fluid_id}_streams.csv`,rows.map(r=>r.map(v=>typeof v==="string"&&v.includes(",")?`"${v}"`:v).join(",")).join("\n"),"text/csv")};
+$("#bPrint").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{document.querySelectorAll(".chart").forEach(c=>Plotly.Plots.resize(c))});
+hero();kpis();chips();check();lists();render();
+</script>
+</body>
+</html>

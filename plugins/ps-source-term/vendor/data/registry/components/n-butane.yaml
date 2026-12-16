@@ -1,0 +1,90 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: n-butane
+name: n-Butane
+cas: 106-97-8
+formula: C4H10
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- nC4
+- n-C4
+- n-Butane
+- N-BUTANE
+thermo_key: 106-97-8
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 58.1222
+  tb_K: 272.66
+  tc_K: 425.125
+  pc_Pa: 3796000.0
+  omega: 0.201
+flammability:
+  lfl_vol_pct:
+    value: 1.4
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 1.9
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 9.3
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 8.5
+      source: nfpa497-2008
+  ait_C:
+    value: 372.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 288.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 45.716
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s:
+    value: 0.45
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/butane-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [10000, 6900, 5500, 5500, 5500]
+    aegl2: [24000, 17000, 17000, 17000, 17000]
+    aegl3: [77000, 53000, 53000, 53000, 53000]
+    lel_ppm: 19000
+    lel_markers:
+      aegl1: [2, 1, 1, 1, 1]
+      aegl2: [3, 2, 2, 2, 2]
+      aegl3: [3, 3, 3, 3, 3]
+      key: 0 none, 1 >10% LEL, 2 >50% LEL, 3 >100% LEL (explosion hazard governs)
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

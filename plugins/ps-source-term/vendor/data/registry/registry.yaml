@@ -1,0 +1,15 @@
+# Component registry metadata. Bump `version` on any change to components/ or sources.yaml.
+name: component-registry
+version: 0.4.2
+schema_version: 1
+date: 2026-11-14
+status: draft          # draft -> reviewed -> released
+description: >
+  Curated pure-component data for process safety source-term and consequence modelling.
+  Thermodynamic properties are computed live by `thermo` (keyed by CAS); this registry holds
+  aliases, safety properties and toxicity data with a source on every value.
+engine_property_library: {thermo: "0.6.1", chemicals: "1.5.2"}
+review:
+  prepared_by: null
+  checked_by: null
+  approved_by: null

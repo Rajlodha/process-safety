@@ -1,0 +1,82 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: chlorine
+name: Chlorine
+cas: 7782-50-5
+formula: Cl2
+family: toxic_gas
+flags:
+  flammable: false
+  toxic: true
+  inert: false
+aliases:
+- Cl2
+- Chlorine
+- CHLORINE
+thermo_key: 7782-50-5
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 70.906
+  tb_K: 239.198
+  tc_K: 416.865
+  pc_Pa: 7642400.0
+  omega: 0.07
+toxicity:
+  idlh_ppm:
+    value: 10
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7782505.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/chlorine-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [0.5, 0.5, 0.5, 0.5, 0.5]
+    aegl2: [2.8, 2.8, 2.0, 1.0, 0.71]
+    aegl3: [50, 28, 20, 10, 7.1]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 2
+    slot_dtl: 108000.0
+    slod_dtl: 484000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -13.7
+    b: 1.93
+    n: 1.04
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-03-15'
+    url: https://www.rivm.nl/chloor
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: greenbook-2003
+    a: -6.35
+    b: 0.5
+    n: 2.75
+    c_unit: mg/m3
+    t_unit: min
+    status: superseded
+    default: false
+    source: pgs1-deel4-2003
+    note: Legacy Green Book relation (PGS 1 Deel 4, Tabel 2). Kept for comparison with older studies only.
+  - id: hse-derived
+    a: -15.301642
+    b: 1.5509465
+    n: 2
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

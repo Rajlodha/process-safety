@@ -1,0 +1,6 @@
+study_id: PSV-KO
+title: Fuel gas KO drum (gas-filled) - PSV fire case (example)
+fluid: {preset: lean_natural_gas}
+vessel: {tag: D-301, orientation: vertical, id_m: 1.2, length_tt_m: 3.0, level_m: 0, mawp_barg: 30, elevation_m: 1.0}
+operating: {P_barg: 25, T_C: 30}
+fire: {drainage: adequate}

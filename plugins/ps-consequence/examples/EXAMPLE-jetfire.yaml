@@ -1,0 +1,7 @@
+jetfire_id: EXAMPLE-JF
+title: Example - lean gas, 70 barg, vapour-space leak (source term NG-002)
+source_term: EXAMPLE_lean_gas_source_term.json
+location: {E: 0, N: 0, bearing_deg: 90}
+receptors:
+  - {name: Control room, E: 60, N: 15}
+  - {name: Muster point, E: -40, N: 80}

@@ -1,0 +1,8 @@
+study_id: DP-V101-JF
+title: V-101 - depressurisation in a jet fire, analytical method, 40 mm BDV (example)
+fluid: {preset: rich_associated_gas}
+vessel: {tag: V-101, orientation: horizontal, id_m: 2.5, length_tt_m: 8.0, level_pct: 50, design_pressure_barg: 85, elevation_m: 1.0,
+         wall_thickness_mm: 60, material: CS_360LT}
+operating: {P_barg: 70, T_C: 40}
+fire: {mode: analytical, ruleset: scandpower, type: jet_large}
+blowdown: {orifice_mm: 40, opens_s: 30}

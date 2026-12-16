@@ -1,0 +1,70 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: ethylene
+name: Ethylene
+cas: 74-85-1
+formula: C2H4
+family: alkene
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- Ethylene
+- Ethene
+- C2=
+- C2H4
+- ETHYLENE
+thermo_key: 74-85-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 28.0532
+  tb_K: 169.379
+  tc_K: 282.35
+  pc_Pa: 5041800.0
+  omega: 0.0866
+flammability:
+  lfl_vol_pct:
+    value: 2.3
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 2.7
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 36.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 36.0
+      source: nfpa497-2008
+  ait_C:
+    value: 440.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 490.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 47.165
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: high
+    source: cavanagh-2009-bst
+    rule: named
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

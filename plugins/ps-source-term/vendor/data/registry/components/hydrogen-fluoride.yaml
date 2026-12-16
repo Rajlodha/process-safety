@@ -1,0 +1,72 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: hydrogen-fluoride
+name: Hydrogen fluoride
+cas: 7664-39-3
+formula: FH
+family: toxic_gas
+flags:
+  flammable: false
+  toxic: true
+  inert: false
+aliases:
+- HF
+- Hydrogen fluoride
+- HYDROGEN-FLUORIDE
+thermo_key: 7664-39-3
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 20.0063
+  tb_K: 293.15
+  tc_K: 461.0
+  pc_Pa: 6484800.0
+  omega: 0.372
+toxicity:
+  idlh_ppm:
+    value: 30
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7664393.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/hydrogen-fluoride-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [1.0, 1.0, 1.0, 1.0, 1.0]
+    aegl2: [95, 34, 24, 12, 12]
+    aegl3: [170, 62, 44, 22, 22]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 1
+    slot_dtl: 12000.0
+    slod_dtl: 21000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -13.2
+    b: 1.83
+    n: 1.09
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-07-19'
+    url: https://www.rivm.nl/waterstoffluoride
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: hse-derived
+    a: -36.372064
+    b: 4.1570448
+    n: 1
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

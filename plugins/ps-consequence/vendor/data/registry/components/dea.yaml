@@ -1,0 +1,63 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: dea
+name: Diethanolamine
+cas: 111-42-2
+formula: C4H11NO2
+family: amine
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- DEAmine
+- DEA
+- Diethanolamine
+- DIETHANOLAMINE
+thermo_key: 111-42-2
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 105.1356
+  tb_K: 541.234
+  tc_K: 736.5
+  pc_Pa: 4950750.0
+  omega: 1.013
+flammability:
+  lfl_vol_pct:
+    value: 1.6
+    source: wikidata
+    quality: secondary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 9.8
+    source: wikidata
+    quality: secondary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 662.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: 174.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  lhv_MJ_kg:
+    value: 23.843
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

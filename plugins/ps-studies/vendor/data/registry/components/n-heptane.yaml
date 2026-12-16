@@ -1,0 +1,81 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: n-heptane
+name: n-Heptane
+cas: 142-82-5
+formula: C7H16
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- nC7
+- n-C7
+- n-Heptane
+- N-HEPTANE
+thermo_key: 142-82-5
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 100.2019
+  tb_K: 371.55
+  tc_K: 540.2
+  pc_Pa: 2735730.0
+  omega: 0.349
+flammability:
+  lfl_vol_pct:
+    value: 0.85
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 1.0
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 6.7
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 6.7
+      source: nfpa497-2008
+  ait_C:
+    value: 204.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 204.0
+      source: nfpa497-2008
+  flash_point_C:
+    value: -7.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: -4.0
+      source: nfpa497-2008
+    - value: -4.1
+      source: serat-2017
+  lhv_MJ_kg:
+    value: 44.924
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s:
+    value: 0.46
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

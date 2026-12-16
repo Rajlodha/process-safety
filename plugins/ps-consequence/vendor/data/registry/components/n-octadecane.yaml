@@ -1,0 +1,58 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: n-octadecane
+name: n-Octadecane
+cas: 593-45-3
+formula: C18H38
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- nC18
+- n-C18
+- n-Octadecane
+- N-OCTADECANE
+thermo_key: 593-45-3
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 254.4943
+  tb_K: 589.15
+  tc_K: 747.0
+  pc_Pa: 1290000.0
+  omega: 0.8087
+flammability:
+  lfl_vol_pct:
+    value: 0.417
+    source: crowl-louvar-estimate
+    quality: computed
+    note: Crowl & Louvar estimate from stoichiometric concentration (LFL = 0.55 Cst, UFL = 3.5 Cst); no tabulated value in
+      the property library.
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 2.654
+    source: crowl-louvar-estimate
+    quality: computed
+    note: Crowl & Louvar estimate from stoichiometric concentration (LFL = 0.55 Cst, UFL = 3.5 Cst); no tabulated value in
+      the property library.
+    via: chemicals-1.5.2
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 44.254
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

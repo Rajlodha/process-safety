@@ -1,0 +1,73 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: methane
+name: Methane
+cas: 74-82-8
+formula: CH4
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- C1
+- Methane
+- CH4
+- METHANE
+thermo_key: 74-82-8
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 16.0425
+  tb_K: 111.667
+  tc_K: 190.564
+  pc_Pa: 4599200.0
+  omega: 0.01142
+flammability:
+  lfl_vol_pct:
+    value: 4.4
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 5.0
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 17.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 15.0
+      source: nfpa497-2008
+  ait_C:
+    value: 600.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 600.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 50.028
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: low
+    source: cavanagh-2009-bst
+    rule: named
+  burning_velocity_m_s:
+    value: 0.4
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

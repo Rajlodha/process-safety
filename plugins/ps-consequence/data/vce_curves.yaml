@@ -1,0 +1,22 @@
+# VCE blast-curve data used by the vce-overpressure skill.
+# STATUS: APPROXIMATE - NOT A VERIFIED DIGITISATION. The engine flags every result that uses these tables.
+# Replace with verified digitisations (TNO Yellow Book CPR14E Fig. 5.8A/B; Tang & Baker 1999 BST curves;
+# Pierorazio et al. 2005 flame speed table) and set status: verified.
+status: approximate
+sources:
+  me_plateau: "TNO Multi-Energy definition: curve n has a constant scaled overpressure near the charge (0.01 ... 10 x P0)"
+  me_plateau_end: "End of the constant part (R') for curves 1-9 as given by the curve fits of Alonso et al. (2006), J Hazard Mater 137:734 (first fit interval); curve 10 assumed 0.3"
+  me_decay: "Beyond the plateau: curves 1-6 decay as (R'0/R')^b with b from Alonso et al. (2006) second-interval exponents (approx. 0.94-1.11, mapping partly uncertain); curves 7-10 limited by the detonation curve"
+  detonation_curve: "Curve 10 / detonation limit: Kinney & Graham (1985) TNT free-air overpressure, hemispherical ground burst (2 x charge), Sachs-scaled with 4.68 MJ/kg"
+  bst_peak: "BST near-field scaled overpressure P' = 2.4 Mf^2 / (1 + Mf) (as quoted in Xu, Worthington & Oke, Hazards XXI 2009; layout to be verified)"
+  bst_flame_speed: "Flame Mach number table (2D, 2.5D, 3D) recalled from Pierorazio et al. (2005) - to be verified"
+me:
+  plateau: [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0]
+  plateau_end: [0.6, 0.7, 0.6, 0.5, 0.6, 0.6, 0.5, 0.5, 0.35, 0.3]
+  decay_exponent: [0.97, 0.98, 0.94, 0.99, 0.99, 1.11, 1.20, 1.20, 1.20, 1.20]
+bst:
+  flame_mach:            # [confinement][reactivity][congestion]
+    2D:   {high: {high: 5.2, medium: 1.77, low: 1.03}, medium: {high: 1.6,  medium: 0.66, low: 0.47}, low: {high: 0.66, medium: 0.47, low: 0.079}}
+    2.5D: {high: {high: 5.2, medium: 1.0,  low: 0.5},  medium: {high: 1.0,  medium: 0.55, low: 0.29}, low: {high: 0.5,  medium: 0.35, low: 0.053}}
+    3D:   {high: {high: 5.2, medium: 0.5,  low: 0.34}, medium: {high: 0.44, medium: 0.35, low: 0.11}, low: {high: 0.36, medium: 0.11, low: 0.026}}
+  plateau_end: 0.6

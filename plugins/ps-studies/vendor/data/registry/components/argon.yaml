@@ -1,0 +1,22 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: argon
+name: Argon
+cas: 7440-37-1
+formula: Ar
+family: inert
+flags:
+  flammable: false
+  toxic: false
+  inert: true
+aliases:
+- Ar
+- Argon
+- ARGON
+thermo_key: 7440-37-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 39.948
+  tb_K: 87.302
+  tc_K: 150.687
+  pc_Pa: 4863000.0
+  omega: -0.00219

@@ -1,0 +1,52 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: carbon-dioxide
+name: Carbon dioxide
+cas: 124-38-9
+formula: CO2
+family: inert
+flags:
+  flammable: false
+  toxic: true
+  inert: true
+aliases:
+- CO2
+- Carbon dioxide
+- CARBON-DIOXIDE
+thermo_key: 124-38-9
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 44.0095
+  tb_K: 194.67
+  tc_K: 304.128
+  pc_Pa: 7377300.0
+  omega: 0.22394
+toxicity:
+  idlh_ppm:
+    value: 40000
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/124389.html
+    note: Revised IDLH based on acute inhalation toxicity data in humans.
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 8
+    slot_dtl: 1.5e+40
+    slod_dtl: 1.5e+41
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: hse-derived
+    a: -90.789912
+    b: 1.01032
+    n: 8
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: true
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

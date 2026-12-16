@@ -1,0 +1,13 @@
+process-safety
+Copyright 2026 Rajlodha (https://github.com/Rajlodha)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+These are screening and study-support calculation tools. Results must be checked by a competent engineer
+before use in design or safety decisions. No warranty - see sections 7 and 8 of the licence.
+
+Third-party components keep their own licences:
+- Plotly.js (MIT): templates/vendor/plotly.min.js in each plugin.
+- Scandpower App. C steel UTS(T) and cp tables as packaged by HydDown (MIT, A. Andreasen):
+  plugins/ps-studies/data/materials.yaml; licence text in plugins/ps-studies/data/HydDown_LICENSE_MIT.txt.
+- Python dependencies (thermo, chemicals, numpy, scipy, ...) are installed separately under their own licences.

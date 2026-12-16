@@ -1,0 +1,31 @@
+{
+  "name": "ps-skills",
+  "owner": {
+    "name": "Rajlodha",
+    "url": "https://github.com/Rajlodha"
+  },
+  "metadata": {
+    "description": "Process safety study plugins for Claude: fluid and source term, consequence modelling, PSV fire case and depressurisation.",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "ps-source-term",
+      "source": "./plugins/ps-source-term",
+      "version": "0.6.0",
+      "description": "Fluid definition, source term and rainout for multicomponent releases."
+    },
+    {
+      "name": "ps-consequence",
+      "source": "./plugins/ps-consequence",
+      "version": "0.2.0",
+      "description": "Jet fire, pool fire, flash fire, VCE overpressure and BLEVE/fireball from ps-source-term results."
+    },
+    {
+      "name": "ps-studies",
+      "source": "./plugins/ps-studies",
+      "version": "0.3.0",
+      "description": "PSV fire case and API 521 depressurisation check with BDV orifice sizing and flare radiation."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: sulfur-dioxide
+name: Sulfur dioxide
+cas: 7446-09-5
+formula: O2S
+family: toxic_gas
+flags:
+  flammable: false
+  toxic: true
+  inert: false
+aliases:
+- SO2
+- Sulfur dioxide
+- Sulphur dioxide
+- SULFUR-DIOXIDE
+thermo_key: 7446-09-5
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 64.0638
+  tb_K: 263.137
+  tc_K: 430.64
+  pc_Pa: 7886600.0
+  omega: 0.256
+toxicity:
+  idlh_ppm:
+    value: 100
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7446095.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/sulfur-dioxide-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [0.2, 0.2, 0.2, 0.2, 0.2]
+    aegl2: [0.75, 0.75, 0.75, 0.75, 0.75]
+    aegl3: [30, 30, 30, 19, 9.6]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 2
+    slot_dtl: 4655000.0
+    slod_dtl: 74480000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -12.6
+    b: 1.0
+    n: 2.0
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2018-05-04'
+    url: https://www.rivm.nl/zwaveldioxide
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: greenbook-2003
+    a: -19.2
+    b: 1.0
+    n: 2.4
+    c_unit: mg/m3
+    t_unit: min
+    status: superseded
+    default: false
+    source: pgs1-deel4-2003
+    note: Legacy Green Book relation (PGS 1 Deel 4, Tabel 2). Kept for comparison with older studies only.
+  - id: hse-derived
+    a: -10.208703
+    b: 0.8390526
+    n: 2
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

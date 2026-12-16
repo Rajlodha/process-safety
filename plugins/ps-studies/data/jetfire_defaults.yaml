@@ -1,0 +1,24 @@
+# Jet fire defaults (tagged 'default' in all outputs)
+ambient:
+  T_C: {value: 20.0, source: "Author default - ambient air temperature"}
+  RH_pct: {value: 70.0, source: "Author default - relative humidity"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+wind:
+  speed_m_s: {value: 5.0, source: "Author default - wind speed (direction only affects flame tilt; see wind_length_correction)"}
+  from_deg: {value: null, source: "Default: wind blowing along the jet direction (flame tilted downstream)"}
+model:
+  wind_length_correction: {value: false, source: "Author default - still-air flame length L_B0 (conservative); true applies (0.51 exp(-0.4 u_w) + 0.49)"}
+  sep_cap_kW_m2: {value: 400.0, source: "SEP cap 400 kW/m2 (as in SAFETI-NL JFSH-Cook)"}
+  api521_F: {value: null, source: "API 521 fraction radiated: 0.2 for methane-rich (MW <= 20), 0.3 for heavier hydrocarbons unless given"}
+  two_phase_threshold: {value: 0.5, source: "Author default - Cook rules only when the liquid mass fraction at the orifice is at least this (liquid-dominated releases)"}
+  two_phase_rules: {value: true, source: "Cook modifications for two-phase / liquid jets (flame mass <= 3 x flashed vapour, F_s x (MW/21)^0.5 <= 1.69, lift-off 1.5 % of L_B for horizontal)"}
+receptor:
+  height_m: {value: 1.5, source: "Author default - receptor height for distances and contours"}
+  orientation: {value: maximum, source: "Target oriented for maximum view factor"}
+thresholds_kW_m2: {value: [1.6, 4.7, 6.3, 12.5, 37.5], source: "Common QRA / API 521 radiation levels"}
+distances_m: {value: [10, 20, 30, 50, 100], source: "Author default - radiation reported at these distances from the release point along the flame direction"}
+exposure:
+  t_exposure_s: {value: 20.0, source: "Author default - exposure time for dose / probit (escape time)"}
+  t_ignition_s: {value: 0.0, source: "Immediate ignition"}
+time_series:
+  max_points: {value: 120, source: "Author default - evaluation points along the release (plus events)"}

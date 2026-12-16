@@ -1,0 +1,74 @@
+# Every `source:` id used in components/*.yaml must be defined here.
+iec60079-20-1-2010:
+  title: "IEC 60079-20-1:2010 Explosive atmospheres - Material characteristics for gas and vapour classification"
+  publisher: IEC
+  year: 2010
+  via: "chemicals library (CalebBell/chemicals) safety tables"
+  quality: primary
+nfpa497-2008:
+  title: "NFPA 497 (2008) Recommended Practice for the Classification of Flammable Liquids, Gases, or Vapors"
+  publisher: NFPA
+  year: 2008
+  via: "chemicals library safety tables"
+  quality: primary
+serat-2017:
+  title: "Serat et al. (2017) flash point dataset (DIPPR-derived), as compiled in the chemicals library"
+  year: 2017
+  via: "chemicals library"
+  quality: secondary
+wikidata:
+  title: "Wikidata, as compiled in the chemicals library"
+  via: "chemicals library"
+  quality: secondary
+computed:
+  title: "Computed by the registry seed tool from ideal-gas heats of formation (chemicals.combustion_data)"
+  quality: computed
+epa-aegl:
+  title: "US EPA Acute Exposure Guideline Levels (AEGLs), chemical results pages"
+  publisher: US EPA
+  url: https://www.epa.gov/aegl
+  accessed: 2026-11-14
+  quality: primary
+niosh-idlh:
+  title: "NIOSH Immediately Dangerous to Life or Health (IDLH) Values, revised IDLH"
+  publisher: NIOSH / CDC
+  url: https://www.cdc.gov/niosh/idlh/
+  accessed: 2026-11-14
+  quality: primary
+rivm-probit:
+  title: "RIVM probit relations (probitrelaties), substance pages and status overview"
+  publisher: RIVM (Netherlands)
+  url: https://www.rivm.nl/probitrelaties/statusoverzicht-probitrelaties
+  accessed: 2026-11-14
+  quality: primary
+  note: "Pr = a + b ln(C^n t), C in mg/m3, t in min. Status 'inhoudelijk vastgesteld'."
+pgs1-deel4-2003:
+  title: "PGS 1 Deel 4 (December 2003), Tabel 2 probit constants (Green Book derived)"
+  publisher: Publicatiereeks Gevaarlijke Stoffen
+  url: https://content.publicatiereeksgevaarlijkestoffen.nl/documents/PGS1/PGS1-2005-v0.1-deel-4.pdf
+  accessed: 2026-11-14
+  quality: superseded
+hse-dtl:
+  title: "UK HSE, Assessment of the Dangerous Toxic Load (DTL) for Specified Level of Toxicity (SLOT) and Significant Likelihood of Death (SLOD)"
+  publisher: UK Health and Safety Executive
+  url: https://www.hse.gov.uk/chemicals/haztox.htm
+  accessed: 2026-11-14
+  quality: primary
+  note: "Toxic load C^n t in ppm^n.min. SLOT ~1% mortality, SLOD 50% mortality. Page updated 2026-06-04."
+crowl-louvar-estimate:
+  title: "Crowl & Louvar, Chemical Process Safety: Fundamentals with Applications - LFL = 0.55 Cst, UFL = 3.5 Cst (as implemented in the chemicals library)"
+  quality: computed
+cavanagh-2009-bst:
+  title: "Cavanagh, Xu & Worthington (2009), A software model for assessing fatality risk from explosion hazards, IChemE Hazards XXI, Symposium Series 155, paper 92 - BST reactivity classes (citing TNO, Zeeuwen & Wiekema 1978)"
+  publisher: IChemE
+  url: https://www.icheme.org/media/9588/xxi-paper-092.pdf
+  accessed: 2026-11-14
+  quality: secondary
+  note: "Low: methane, carbon monoxide. High: hydrogen, acetylene, ethylene, ethylene oxide, propylene. All others: medium."
+dow-appendix-b:
+  title: "Dow, 'Appendix B Data Tables' - Flammability data for gases and vapors in dry air at 1 atm, 25 C (Su = fundamental burning velocity)"
+  publisher: Dow
+  url: https://nl.dow.com/content/dam/corp/documents/ehs/779-07309-06-l3g-06-05-c-10-industrieel-reinigen-bijlage-8-ignition-energy.pdf
+  accessed: 2026-11-14
+  quality: secondary
+  note: "Table adapted from a published compilation; verify against NFPA 68 Annex D before release."

@@ -1,0 +1,81 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: isopentane
+name: Isopentane
+cas: 78-78-4
+formula: C5H12
+family: alkane
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- iC5
+- i-C5
+- i-Pentane
+- Isopentane
+- ISOPENTANE
+- 2-Methylbutane
+thermo_key: 78-78-4
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 72.1488
+  tb_K: 300.976
+  tc_K: 460.35
+  pc_Pa: 3378000.0
+  omega: 0.2274
+flammability:
+  lfl_vol_pct:
+    value: 1.3
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 1.4
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 8.3
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 8.3
+      source: nfpa497-2008
+  ait_C:
+    value: 420.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 420.0
+      source: nfpa497-2008
+  flash_point_C:
+    value: -56.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: -56.0
+      source: nfpa497-2008
+  lhv_MJ_kg:
+    value: 45.249
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s:
+    value: 0.43
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

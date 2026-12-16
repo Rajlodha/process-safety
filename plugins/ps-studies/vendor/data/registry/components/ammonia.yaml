@@ -1,0 +1,129 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: ammonia
+name: Ammonia
+cas: 7664-41-7
+formula: H3N
+family: toxic_gas
+flags:
+  flammable: true
+  toxic: true
+  inert: false
+aliases:
+- NH3
+- Ammonia
+- AMMONIA
+thermo_key: 7664-41-7
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 17.0305
+  tb_K: 239.834
+  tc_K: 405.56
+  pc_Pa: 11363400.0
+  omega: 0.256
+flammability:
+  lfl_vol_pct:
+    value: 15.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 15.0
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 33.6
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 28.0
+      source: nfpa497-2008
+  ait_C:
+    value: 630.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 651.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 18.623
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+    note: Medium by the 'all others' rule; ammonia's low burning velocity suggests this is conservative.
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  idlh_ppm:
+    value: 300
+    source: niosh-idlh
+    quality: primary
+    url: https://www.cdc.gov/niosh/idlh/7664417.html
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/ammonia-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [30, 30, 30, 30, 30]
+    aegl2: [220, 220, 160, 110, 110]
+    aegl3: [2700, 1600, 1100, 550, 390]
+  toxic_load_hse:
+    source: hse-dtl
+    url: https://www.hse.gov.uk/chemicals/haztox.htm
+    n: 2
+    slot_dtl: 378000000.0
+    slod_dtl: 1030000000.0
+    unit: ppm^n.min
+    slot_basis: around 1% mortality
+    slod_basis: 50% mortality
+  probits:
+  - id: rivm
+    a: -16.5
+    b: 0.99
+    n: 2.02
+    c_unit: mg/m3
+    t_unit: min
+    status: current
+    default: true
+    source: rivm-probit
+    date: '2017-06-06'
+    url: https://www.rivm.nl/ammoniak-0
+    note: RIVM status 'inhoudelijk vastgesteld' (derivation documents titled interim). Verify against the derivation document
+      before issue.
+  - id: greenbook-2003
+    a: -15.6
+    b: 1.0
+    n: 2.0
+    c_unit: mg/m3
+    t_unit: min
+    status: superseded
+    default: false
+    source: pgs1-deel4-2003
+    note: Legacy Green Book relation (PGS 1 Deel 4, Tabel 2). Kept for comparison with older studies only.
+  - id: hse-derived
+    a: -43.161744
+    b: 2.320732
+    n: 2
+    c_unit: ppm
+    t_unit: min
+    status: derived
+    default: false
+    source: hse-dtl
+    method: Fitted through HSE SLOT (Pr 2.674 = 1%) and SLOD (Pr 5.0 = 50%) dangerous toxic loads
+    note: Derived here, not published by HSE as a probit. Use the native SLOT/SLOD values for HSE-style reporting.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

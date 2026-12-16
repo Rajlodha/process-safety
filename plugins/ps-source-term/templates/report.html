@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source Term Report</title>
+<style>
+:root{--bg:#f4f3ef;--surface:#fcfcfb;--surface-2:#f3f2ee;--plot:#fcfcfb;--border:#e3e2dc;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--axis:#a8a7a1;
+--grid-major:#dcdbd5;--grid-minor:#eeede8;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--good:#0ca30c;--warn:#c98500;--crit:#d03b3b;
+--band:rgba(42,120,214,.10);--hero-a:#14202e;--hero-b:#1d3550;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121211;--surface:#1a1a19;--surface-2:#22221f;--plot:#1a1a19;--border:#2e2e2b;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--axis:#5c5b55;
+--grid-major:#34342f;--grid-minor:#262623;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--band:rgba(57,135,229,.16);--hero-a:#0b1119;--hero-b:#14263a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--surface:#1a1a19;--surface-2:#22221f;--plot:#1a1a19;--border:#2e2e2b;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--axis:#5c5b55;
+--grid-major:#34342f;--grid-minor:#262623;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--band:rgba(57,135,229,.16);--hero-a:#0b1119;--hero-b:#14263a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.hero{background:radial-gradient(1100px 360px at 85% -10%,rgba(42,120,214,.45),transparent 60%),linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#f3f6fa;padding:28px 0 84px}
+.hero-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c9d6e6}
+.hero h1{margin:6px 0 4px;font-size:30px;line-height:1.15}.sub{color:#d3dce7}.badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.btn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f3f6fa;padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.16)}button:focus-visible,select:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:-58px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}.kpi .k{font-size:12px;color:var(--ink2)}
+.kpi .v{font-size:27px;font-weight:700;letter-spacing:-.02em}.kpi .v small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:3px}.kpi .n{font-size:11.5px;color:var(--muted)}
+.controls{position:sticky;top:0;z-index:20;margin-top:18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.controls .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.cg{display:flex;align-items:center;gap:8px}
+.lab{font-size:12px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.06em}.sep{width:1px;height:22px;background:var(--border)}
+.tog{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:5px 10px 5px 6px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.tog .sw{width:26px;height:16px;border-radius:999px;background:var(--grid-major);position:relative}.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-pressed="true"] .sw{background:var(--s1)}.tog[aria-pressed="true"] .sw::after{left:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:4px 10px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip i{width:14px;height:0;border-top:3px solid;border-radius:2px;display:inline-block}.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}.seg button{border:0;background:transparent;color:var(--ink2);padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--s1);color:#fff}select{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+main{padding:20px 0 40px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.full{margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px 10px;min-width:0}
+.card h2{font-size:15px;margin:0}.desc{font-size:12.5px;color:var(--ink2);margin:2px 0 8px}.chart{height:380px}.chart.tall{height:440px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);font-weight:600;border-bottom:1px solid var(--axis);padding:6px 8px;vertical-align:bottom}
+td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}td.num,th.num{text-align:right}.scroll{overflow-x:auto}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);margin-left:6px}
+.qa{list-style:none;margin:6px 0 0;padding:0}.qa li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;min-width:62px;text-align:center;flex:none}.pill.pass{color:var(--good);border:1px solid var(--good)}
+.pill.warn{color:var(--warn);border:1px solid var(--warn)}.pill.fail{color:var(--crit);border:1px solid var(--crit)}.pill.info{color:var(--ink2);border:1px solid var(--axis)}
+ul.plain{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}footer{border-top:1px solid var(--border);padding:16px 0 28px;color:var(--muted);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.sign span{display:inline-block;margin-right:22px}.sign b{display:inline-block;min-width:110px;border-bottom:1px solid var(--axis);margin-left:6px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:0 16px}.kpis{grid-template-columns:1fr 1fr}.hero h1{font-size:23px}.chart,.chart.tall{height:320px}}
+@media print{@page{size:A4 portrait;margin:10mm}.controls,.actions{display:none}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:16px 0 70px}
+.card,.kpi{box-shadow:none;break-inside:avoid}.chart{height:280px}.chart.tall{height:300px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="hero-top">
+  <div><div class="eyebrow">Process Safety · Source Term</div><h1>Source Term Report</h1><div class="sub" id="subtitle"></div><div class="badges" id="badges"></div></div>
+  <div class="actions"><button class="btn" id="bTheme" type="button">Toggle theme</button><button class="btn" id="bCsv" type="button">Time series CSV</button>
+  <button class="btn" id="bJson" type="button">Results JSON</button><button class="btn" id="bPrint" type="button">Print / PDF</button></div>
+</div></div></header>
+<div class="wrap"><section class="kpis" id="kpis"></section></div>
+<nav class="controls"><div class="wrap">
+  <div class="cg"><span class="lab">Focus hole</span><select id="focus"></select></div><div class="sep"></div>
+  <div class="cg"><span class="lab">Holes</span><span id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></span></div><div class="sep"></div>
+  <div class="cg"><span class="lab">Grid</span><button class="tog" data-k="major" aria-pressed="true" type="button"><span class="sw"></span>Major</button>
+  <button class="tog" data-k="minor" aria-pressed="false" type="button"><span class="sw"></span>Minor</button></div><div class="sep"></div>
+  <div class="cg"><span class="lab">Rate axis</span><span class="seg" id="sScale"><button data-v="linear" aria-pressed="true" type="button">Linear</button><button data-v="log" aria-pressed="false" type="button">Log</button></span></div>
+  <div class="cg"><span class="lab">Time</span><span class="seg" id="sRange"><button data-v="0" aria-pressed="true" type="button">Full</button><button data-v="1800" aria-pressed="false" type="button">30 min</button><button data-v="600" aria-pressed="false" type="button">10 min</button><button data-v="120" aria-pressed="false" type="button">2 min</button></span></div>
+  <div class="cg"><span class="lab">Units</span><span class="seg" id="sUnit"><button data-v="kg/s" aria-pressed="true" type="button">kg/s</button><button data-v="t/h" aria-pressed="false" type="button">t/h</button></span></div>
+</div></nav>
+<main><div class="wrap">
+  <section class="card full"><h2>Release rate vs time</h2><p class="desc" id="dRate"></p><div id="cRate" class="chart tall"></div></section>
+  <section class="card full"><h2 id="hDist">Where the inventory goes</h2><p class="desc" id="dDist"></p><div id="cDist" class="chart"></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Inventory pressure vs time</h2><p class="desc">Stagnation pressure of the isolated inventory (fed and constant until ESD).</p><div id="cP" class="chart"></div></section>
+    <section class="card"><h2>Inventory temperature vs time</h2><p class="desc" id="dT"></p><div id="cT" class="chart"></div></section>
+    <section class="card"><h2>Inventory remaining</h2><p class="desc">Mass in the isolated inventory as % of the initial inventory. Use Time = 2 min to see the slope change when the BDV opens.</p><div id="cM" class="chart"></div></section>
+    <section class="card"><h2>Phase envelope and expansion path</h2><p class="desc">Dew and bubble lines (water-free basis when free water is present), initial state, and isentropic path to atmospheric pressure.</p><div id="cEnv" class="chart"></div></section>
+  </div>
+  <section class="card full"><h2>Results by hole size</h2><p class="desc">Initial conditions at the hole, representative rates for QRA, totals and the expanded state at atmospheric pressure.</p><div class="scroll"><table id="tRes"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Inputs</h2><p class="desc">Values tagged <span class="tag">default</span> were not supplied by the user.</p><table id="tIn"><tbody></tbody></table></section>
+    <section class="card"><h2>Released fluid</h2><p class="desc" id="dFluid"></p><table id="tFl"><thead><tr><th>Component</th><th class="num">Mole fraction</th></tr></thead><tbody></tbody></table>
+      <table id="tSt" style="margin-top:12px"><tbody></tbody></table></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>QA checks</h2><ul class="qa" id="qa"></ul></section>
+    <section class="card"><h2>Warnings and assumptions</h2><ul class="plain" id="ass"></ul></section>
+  </div>
+</div></main>
+<footer><div class="wrap"><div id="stamp"></div><div class="sign"><span>Prepared<b></b></span><span>Checked<b></b></span><span>Date<b></b></span></div></div></footer>
+<script>/*__PLOTLY__*/</script>
+<script>
+const D=/*__DATA__*/;
+(function(){"use strict";
+const H=D.holes, st={tr:0,major:true,minor:false,log:false,unit:"kg/s",on:H.map(()=>true),focus:Math.min(1,H.length-1)};
+const $=s=>document.querySelector(s), css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(t,p={},k=[])=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p)){if(a==="text")e.textContent=b;else e.setAttribute(a,b);}k.forEach(c=>e.append(c));return e;};
+const col=i=>css("--s"+((i%6)+1)), U=()=>st.unit==="t/h"?3.6:1, f=(v,d=2)=>v==null?"–":Number(v).toFixed(d), C=K=>K-273.15;
+const fmtP=p=>((p-101325)/1e5);
+/* static text */
+const I=D.inputs, M=D.meta;
+$("#subtitle").textContent=`Case ${M.case_id}${M.title?" · "+M.title:""} · ${I.conditions.P_barg} barg, ${I.conditions.T_C} °C`;
+[["Case "+M.case_id],[M.engine],["Registry "+M.registry.version],["Release: "+D.fluid.location]].concat(M.fluid_preset?[["PRESET fluid: "+M.fluid_preset]]:[]).concat(M.case_status==="example"?[["EXAMPLE - not confirmed"]]:[])
+ .forEach(([t])=>$("#badges").append(el("span",{class:"badge",text:t,style:/PRESET|EXAMPLE/.test(t)?"border-color:#ffb36b;color:#ffd2a8;font-weight:600":""})));
+const tB=(I.isolation.bdv&&I.isolation.esd_s!=null)?I.isolation.esd_s+(I.isolation.bdv.delay_after_esd_s||0):null;
+const REP=H[0].representative_rates;
+$("#dRate").textContent=`Leak rate to atmosphere, one line per hole size. ESD complete at ${I.isolation.esd_s??"none"} s${tB!=null?`, BDV opens at ${tB} s (${I.isolation.bdv.delay_after_esd_s||0} s after ESD)`:""}. `+
+ `Representative rate(s): ${REP.map(r=>r.label).join("; ")} - shaded bands are averaging windows, diamonds are point rates.`;
+$("#dT").textContent=`Isentropic cooling of the inventory. Dashed line = low-temperature flag (${I.options.low_T_flag_C} °C).`;
+$("#dFluid").textContent=`MW ${f(D.fluid.MW_g_mol,2)} g/mol · ${Object.keys(D.fluid.released_composition).length} components · ${D.fluid.stamp.eos}, kij ${D.fluid.stamp.kij_pairs_with_data}`;
+H.forEach((h,i)=>{$("#focus").append(el("option",{value:i,text:h.hole_mm+" mm"}));});$("#focus").value=st.focus;
+/* tables */
+function resTable(){const t=$("#tRes");t.replaceChildren();const hd=el("tr");
+ const cols=["Hole (mm)","Regime","Initial rate ("+st.unit+")",...REP.map(r=>`${r.label} (${st.unit})`),"Choked","To atmosphere (kg)","To flare (kg)","Duration (s)","Stop reason","Jet velocity (m/s)","Jet T (°C)","Jet liquid (wt%)","Jet dia. (m)","Cross-check"];
+ cols.forEach((c,k)=>hd.append(el("th",{class:k>1?"num":"",text:c})));t.append(el("thead",{},[hd]));const b=el("tbody");
+ H.forEach((h,i)=>{const r=el("tr");const x=h.initial.cross_check;
+  [h.hole_mm,h.initial.regime,f(h.initial.rate_kg_s*U(),3),...h.representative_rates.map(a=>f(a.rate_kg_s*U(),3)),h.initial.choked?"yes":"no",f(h.totals.mass_released_hole_kg,0),f(h.totals.mass_released_bdv_kg,0),f(h.totals.duration_s,0),h.totals.stop_reason,
+   f(h.expanded.velocity_m_s,0),f(C(h.expanded.temperature_K),1),f(100*h.expanded.liquid_mass_fraction,1),f(h.expanded.diameter_m,3),x.deviation==null?"–":(x.deviation>=0?"+":"")+(100*x.deviation).toFixed(1)+"%"]
+  .forEach((v,k)=>r.append(el("td",{class:(typeof v==="string"&&isNaN(+v))?"":"num",text:String(v)})));if(!st.on[i])r.style.opacity=.4;b.append(r);});t.append(b);}
+D.input_table.forEach(r=>{const v=el("td",{class:"num",text:typeof r.value==="object"?JSON.stringify(r.value):String(r.value)});if(r.tag==="default")v.append(el("span",{class:"tag",text:"default"}));$("#tIn tbody").append(el("tr",{},[el("td",{text:r.field}),v]));});
+Object.entries(D.fluid.released_composition).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>$("#tFl tbody").append(el("tr",{},[el("td",{text:k}),el("td",{class:"num",text:v.toFixed(5)})])));
+const S0=D.fluid.stagnation;[["Initial density (kg/m³)",f(S0.density_kg_m3,2)],["Liquid mass fraction",f(S0.liquid_mass_fraction,4)],["Z (gas)",f(S0.Z,4)],["Isentropic exponent",f(S0.isentropic_exponent,3)],
+ ["Phases",S0.phases.map(p=>`${p.kind} ${(100*p.fraction_mol).toFixed(2)} mol%`).join(", ")]].concat(D.pool_basis?[["Flash fraction to 1 atm (mol)",f(D.pool_basis.flash_vapour_fraction_mol,3)],["Pool temperature (°C)",f(C(D.pool_basis.T_pool_K),1)]]:[])
+ .forEach(([a,b])=>$("#tSt tbody").append(el("tr",{},[el("td",{text:a}),el("td",{class:"num",text:b})])));
+const P={pass:"✓ PASS",warn:"! WARN",fail:"✕ FAIL",info:"i INFO"};D.qa.forEach(q=>$("#qa").append(el("li",{},[el("span",{class:"pill "+q.status,text:P[q.status]}),el("span",{text:`${q.check}: ${q.detail}`})])));
+D.warnings.concat(H.flatMap(h=>h.flags.map(x=>h.hole_mm+" mm: "+x))).forEach(w=>$("#ass").append(el("li",{text:"⚠ "+w})));D.assumptions.forEach(a=>$("#ass").append(el("li",{text:a})));
+$("#stamp").append(document.createTextNode(`${M.engine} · run ${M.run_id} · registry ${M.registry.version} (${M.registry.fingerprint_sha256.slice(0,12)}) · input SHA-256 `),el("code",{text:M.input_sha256.slice(0,16)+"…"}));
+/* KPIs */
+function kpis(){const h=H[st.focus],K=$("#kpis");K.replaceChildren();const w=h.representative_rates[0];
+ [["Initial rate · "+h.hole_mm+" mm",f(h.initial.rate_kg_s*U(),2),st.unit,`${h.initial.regime}, ${h.initial.choked?"choked":"subsonic"}`],
+  [w.label,f(w.rate_kg_s*U(),2),st.unit,h.representative_rates.length>1?`+${h.representative_rates.length-1} more in table`:"QRA representative rate"],
+  ["Released to atmosphere",f(h.totals.mass_released_hole_kg,0),"kg",`${f(h.totals.mass_released_bdv_kg,0)} kg to flare · ${f(h.totals.duration_s,0)} s`],
+  ["Expanded jet",f(h.expanded.velocity_m_s,0),"m/s",`${f(C(h.expanded.temperature_K),0)} °C · ${f(100*h.expanded.liquid_mass_fraction,1)} wt% liquid`],
+  ["Lowest inventory T",f(C(h.min_inventory_T_K),1),"°C",h.flags.length?"below flag":"above flag"]].forEach(([k,v,u,n])=>{const vv=el("div",{class:"v",text:v});vv.append(el("small",{text:u}));
+  K.append(el("div",{class:"kpi"},[el("div",{class:"k",text:k}),vv,el("div",{class:"n",text:n})]));});}
+/* charts */
+const CFG=n=>({displaylogo:false,responsive:true,modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d"],toImageButtonOptions:{format:"png",scale:3,filename:`${M.case_id}_${n}`}});
+function ax(t,x={}){return Object.assign({title:{text:t,font:{size:12,color:css("--ink2")},standoff:8},showgrid:st.major,gridcolor:css("--grid-major"),
+ minor:{showgrid:st.minor,gridcolor:css("--grid-minor"),griddash:"dot",ticks:st.minor?"outside":"",ticklen:3,tickcolor:css("--axis")},zeroline:false,showline:true,linecolor:css("--axis"),
+ ticks:"outside",ticklen:5,tickcolor:css("--axis"),tickfont:{size:11,color:css("--ink2")},automargin:true},x);}
+function base(x={}){return Object.assign({paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:css("--plot"),font:{family:getComputedStyle(document.body).fontFamily,color:css("--ink"),size:12},
+ margin:{l:60,r:18,t:10,b:48},hovermode:"x unified",showlegend:true,legend:{orientation:"h",y:1.08,x:0,font:{size:11.5,color:css("--ink2")}},
+ hoverlabel:{bgcolor:css("--surface"),bordercolor:css("--border"),font:{color:css("--ink"),size:12}}},x);}
+const tmaxAll=()=>Math.max(...H.map((h,i)=>st.on[i]?h.series.t_s.at(-1):0),1);
+const XR=()=>[0,st.tr?st.tr:tmaxAll()];
+function YR(tr,floor0){if(!st.tr)return null;let lo=Infinity,hi=-Infinity;const [a,b]=XR();
+ tr.forEach(t=>{if(t.visible==="legendonly"||!t.x)return;t.x.forEach((x,k)=>{const y=t.y[k];if(x>=a&&x<=b&&y!=null&&isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y);}});});
+ if(!isFinite(lo))return null;const pad=(hi-lo)*0.06||Math.abs(hi)*0.02||1;return[floor0?Math.min(0,lo):lo-pad,hi+pad];}
+function XA(t,x={}){return ax(t,Object.assign({range:XR(),showspikes:true,spikemode:"across",spikethickness:1,spikecolor:css("--muted")},x));}
+function YA(t,tr,floor0,x={}){const r=YR(tr,floor0);return ax(t,Object.assign(r?{range:r,autorange:false}:(floor0?{rangemode:"tozero"}:{}),x));}
+function evShapes(bands){const s=[];const e=I.isolation;
+ if(bands)REP.filter(r=>r.kind==="average").forEach((r,k)=>s.push({type:"rect",xref:"x",yref:"paper",x0:r.window_s[0],x1:r.window_s[1],y0:0,y1:1,fillcolor:css("--band"),opacity:k%2?0.55:1,line:{width:0},layer:"below"}));
+ if(e.esd_s!=null)s.push({type:"line",xref:"x",yref:"paper",x0:e.esd_s,x1:e.esd_s,y0:0,y1:1,line:{color:css("--ink2"),width:1,dash:"dash"}});
+ if(tB!=null)s.push({type:"line",xref:"x",yref:"paper",x0:tB,x1:tB,y0:0,y1:1,line:{color:css("--warn"),width:1,dash:"dot"}});return s;}
+function evAnn(){const a=[],e=I.isolation;if(e.esd_s!=null)a.push({x:e.esd_s,y:1,yref:"paper",text:"ESD",showarrow:false,xanchor:"left",xshift:4,yanchor:"top",font:{size:11,color:css("--ink2")}});
+ if(tB!=null)a.push({x:tB,y:.9,yref:"paper",text:"BDV",showarrow:false,xanchor:"left",xshift:4,font:{size:11,color:css("--warn")}});return a;}
+function lines(fn,unit){return H.map((h,i)=>({type:"scatter",mode:"lines",name:h.hole_mm+" mm",x:h.series.t_s,y:h.series[fn].map(v=>unit(v,h)),visible:st.on[i]?true:"legendonly",
+ line:{color:col(i),width:2,shape:"linear"},hovertemplate:"%{y:.3~f}"}));}
+function rate(){const tr=lines("rate_kg_s",v=>v*U());
+ H.forEach((h,i)=>{if(!st.on[i])return;const pts=h.representative_rates.filter(r=>r.kind==="at");if(pts.length)tr.push({type:"scatter",mode:"markers",showlegend:false,
+  x:pts.map(r=>r.t_s),y:pts.map(r=>r.rate_kg_s*U()),marker:{symbol:"diamond",size:10,color:col(i),line:{color:css("--surface"),width:1.5}},hovertemplate:"%{y:.3~f} at %{x} s<extra>"+h.hole_mm+" mm</extra>"});});
+ const ann=evAnn();REP.filter(r=>r.kind==="average").forEach(r=>ann.push({x:(r.window_s[0]+Math.min(r.window_s[1],XR()[1]))/2,y:0,yref:"paper",yanchor:"bottom",yshift:4,text:r.label,showarrow:false,font:{size:10.5,color:css("--ink2")}}));
+ Plotly.react("cRate",tr,base({shapes:evShapes(true),annotations:ann,xaxis:XA("Time after release (s)"),
+ yaxis:st.log?ax(`Release rate (${st.unit})`,{type:"log"}):YA(`Release rate (${st.unit})`,tr,true)}),CFG("release_rate"));}
+function press(){const tr=lines("P_Pa",v=>fmtP(v));Plotly.react("cP",tr,base({shapes:evShapes(false),annotations:evAnn(),xaxis:XA("Time (s)"),yaxis:YA("Pressure (barg)",tr,!st.tr)}),CFG("pressure"));}
+function temp(){const s=evShapes(false);s.push({type:"line",xref:"paper",yref:"y",x0:0,x1:1,y0:I.options.low_T_flag_C,y1:I.options.low_T_flag_C,line:{color:css("--crit"),width:1,dash:"dash"}});
+ const tr=lines("T_K",v=>C(v));Plotly.react("cT",tr,base({shapes:s,annotations:evAnn(),xaxis:XA("Time (s)"),yaxis:YA("Temperature (°C)",tr,false)}),CFG("temperature"));}
+function inv(){const tr=lines("inventory_kg",(v,h)=>h.totals.inventory_initial_kg?100*v/h.totals.inventory_initial_kg:null);
+ Plotly.react("cM",tr,base({shapes:evShapes(false),annotations:evAnn(),xaxis:XA("Time (s)"),yaxis:st.tr?YA("Inventory remaining (%)",tr,false):ax("Inventory remaining (%)",{range:[0,105]})}),CFG("inventory"));}
+function env(){const E=D.phase_envelope,tr=[];if(E){if(E.dew.length)tr.push({type:"scatter",mode:"lines",name:"Dew line",x:E.dew.map(p=>C(p[1])),y:E.dew.map(p=>fmtP(p[0])),line:{color:css("--s2"),width:2},hovertemplate:"%{x:.1f} °C, %{y:.1f} barg"});
+ if(E.bubble.length)tr.push({type:"scatter",mode:"lines",name:"Bubble line",x:E.bubble.map(p=>C(p[1])),y:E.bubble.map(p=>fmtP(p[0])),line:{color:css("--s3"),width:2},hovertemplate:"%{x:.1f} °C, %{y:.1f} barg"});}
+ tr.push({type:"scatter",mode:"lines",name:"Isentropic expansion",x:D.isentrope.T_K.map(C),y:D.isentrope.P_Pa.map(fmtP),line:{color:css("--s1"),width:2,dash:"dash"},hovertemplate:"%{x:.1f} °C, %{y:.2f} barg"});
+ if(E&&E.water_dew_point_at_P0)tr.push({type:"scatter",mode:"markers",name:"Wet dew point at P0",x:[C(E.water_dew_point_at_P0[1])],y:[fmtP(E.water_dew_point_at_P0[0])],marker:{size:9,color:css("--s4"),symbol:"circle-open",line:{width:2}},hovertemplate:"Dew point (wet): %{x:.1f} °C"});
+ tr.push({type:"scatter",mode:"markers",name:"Initial state",x:[I.conditions.T_C],y:[I.conditions.P_barg],marker:{size:11,color:css("--ink"),symbol:"diamond",line:{color:css("--surface"),width:2}},hovertemplate:"Initial: %{x:.1f} °C, %{y:.1f} barg"});
+ Plotly.react("cEnv",tr,base({hovermode:"closest",margin:{l:60,r:18,t:10,b:78},xaxis:ax("Temperature (°C)"),yaxis:ax("Pressure (barg)",{rangemode:"tozero"}),annotations:(E&&E.notes.length)?[{x:0,y:-0.27,xref:"paper",yref:"paper",showarrow:false,xanchor:"left",text:E.notes[0],font:{size:10.5,color:css("--muted")}}]:[]}),CFG("phase_envelope"));}
+function dist(){const h=H[st.focus],s=h.series,T=h.totals;
+ $("#hDist").textContent=`Where the inventory goes · ${h.hole_mm} mm hole`;
+ $("#dDist").textContent=`Isolated inventory remaining vs cumulative mass released to atmosphere through the leak and sent to flare through the BDV. `+
+  `Before ESD the leak is fed by the system, so the inventory stays at ${f(T.inventory_initial_kg,0)} kg. Totals: ${f(T.mass_released_hole_kg,0)} kg to atmosphere, ${f(T.mass_released_bdv_kg,0)} kg to flare, ${f(T.inventory_end_kg,0)} kg left at the end.`;
+ const tr=[["Inventory remaining","inventory_kg","--s1","solid"],["Released to atmosphere (leak)","released_atm_kg","--s2","solid"],["Sent to flare (BDV)","released_flare_kg","--s3","dash"]]
+  .map(([n,k,c,d])=>({type:"scatter",mode:"lines",name:n,x:s.t_s,y:s[k],line:{color:css(c),width:2,dash:d},hovertemplate:"%{y:,.0f} kg"}));
+ Plotly.react("cDist",tr,base({shapes:evShapes(false),annotations:evAnn(),xaxis:XA("Time after release (s)"),
+  yaxis:YA("Mass (kg)",tr,true)}),CFG("inventory_distribution"));}
+function chips(){const c=$("#chips");c.replaceChildren();H.forEach((h,i)=>{const b=el("button",{class:"chip",type:"button","aria-pressed":String(st.on[i])},[el("i",{style:`border-color:${col(i)}`})]);
+ b.append(document.createTextNode(h.hole_mm+" mm"));b.onclick=()=>{st.on[i]=!st.on[i];all();};c.append(b);});}
+function all(){chips();kpis();resTable();rate();dist();press();temp();inv();env();}
+document.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{st[b.dataset.k]=!st[b.dataset.k];b.setAttribute("aria-pressed",String(st[b.dataset.k]));all();});
+const seg=(id,fn)=>document.querySelectorAll(id+" button").forEach(b=>b.onclick=()=>{fn(b.dataset.v);document.querySelectorAll(id+" button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));all();});
+seg("#sScale",v=>st.log=v==="log");seg("#sRange",v=>st.tr=+v);seg("#sUnit",v=>st.unit=v);$("#focus").onchange=e=>{st.focus=+e.target.value;all();};
+const root=document.documentElement,cur=()=>root.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+$("#bTheme").onclick=()=>{root.dataset.theme=cur()==="dark"?"light":"dark";all();};
+const dl=(n,t,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove();};
+$("#bJson").onclick=()=>dl(M.run_id+"_source_term.json",JSON.stringify(D,null,1),"application/json");
+$("#bCsv").onclick=()=>dl(M.run_id+"_timeseries.csv","hole_mm,t_s,P_barg,T_C,inventory_kg,leak_rate_kg_s,bdv_rate_kg_s,released_atm_kg,released_flare_kg,regime\n"+H.flatMap(h=>h.series.t_s.map((t,k)=>[h.hole_mm,t,fmtP(h.series.P_Pa[k]),C(h.series.T_K[k]),h.series.inventory_kg[k],h.series.rate_kg_s[k],h.series.bdv_rate_kg_s[k],h.series.released_atm_kg[k],h.series.released_flare_kg[k],h.series.regime[k]].join(","))).join("\n"),"text/csv");
+let prev=null;$("#bPrint").onclick=()=>window.print();addEventListener("beforeprint",()=>{prev=root.dataset.theme??null;root.dataset.theme="light";all();});
+addEventListener("afterprint",()=>{if(prev===null)delete root.dataset.theme;else root.dataset.theme=prev;all();});
+all();})();
+</script>
+</body></html>

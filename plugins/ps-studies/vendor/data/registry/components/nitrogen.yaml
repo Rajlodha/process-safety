@@ -1,0 +1,22 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: nitrogen
+name: Nitrogen
+cas: 7727-37-9
+formula: N2
+family: inert
+flags:
+  flammable: false
+  toxic: false
+  inert: true
+aliases:
+- N2
+- Nitrogen
+- NITROGEN
+thermo_key: 7727-37-9
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 28.0134
+  tb_K: 77.355
+  tc_K: 126.192
+  pc_Pa: 3395800.0
+  omega: 0.0372

@@ -1,0 +1,82 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: o-xylene
+name: o-Xylene
+cas: 95-47-6
+formula: C8H10
+family: aromatic
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- o-Xylene
+- O-XYLENE
+thermo_key: 95-47-6
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 106.165
+  tb_K: 417.521
+  tc_K: 630.259
+  pc_Pa: 3737500.0
+  omega: 0.312
+flammability:
+  lfl_vol_pct:
+    value: 1.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 7.6
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  ait_C:
+    value: 470.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: 30.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 31.8
+      source: serat-2017
+  lhv_MJ_kg:
+    value: 41.218
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.
+toxicity:
+  aegl_ppm:
+    status: final
+    source: epa-aegl
+    url: https://www.epa.gov/aegl/xylenes-results-aegl-program
+    durations_min: [10, 30, 60, 240, 480]
+    aegl1: [130, 130, 130, 130, 130]
+    aegl2: [2500, 1300, 920, 500, 400]
+    aegl3: [7200, 3600, 2500, 1300, 1000]
+    lel_ppm: 9000
+    lel_markers:
+      aegl1: [0, 0, 0, 0, 0]
+      aegl2: [1, 1, 1, 0, 0]
+      aegl3: [2, 1, 1, 1, 1]
+      key: 0 none, 1 >10% LEL, 2 >50% LEL, 3 >100% LEL (explosion hazard governs)
+    note: EPA AEGL for mixed xylenes (CAS 1330-20-7) applied to this isomer.
+  erpg_ppm: null
+  erpg_note: ERPG values (AIHA) not included; add from a licensed copy of the AIHA ERPG Handbook if required.

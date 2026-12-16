@@ -1,0 +1,6 @@
+study_id: PSV-V101
+title: V-101 production separator - PSV fire case (example)
+fluid: {preset: rich_associated_gas}
+vessel: {tag: V-101, orientation: horizontal, id_m: 2.5, length_tt_m: 8.0, head: ellipsoidal_2to1, level_pct: 50, mawp_barg: 85, elevation_m: 1.0}
+operating: {P_barg: 70, T_C: 40}
+fire: {drainage: adequate, F: 1.0}

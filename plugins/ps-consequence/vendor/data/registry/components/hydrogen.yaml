@@ -1,0 +1,72 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: hydrogen
+name: Hydrogen
+cas: 1333-74-0
+formula: H2
+family: hydrogen
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- H2
+- Hydrogen
+- HYDROGEN
+thermo_key: 1333-74-0
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 2.0159
+  tb_K: 20.369
+  tc_K: 33.145
+  pc_Pa: 1296400.0
+  omega: -0.219
+flammability:
+  lfl_vol_pct:
+    value: 4.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 4.0
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 77.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 75.0
+      source: nfpa497-2008
+  ait_C:
+    value: 560.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 500.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 119.954
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: high
+    source: cavanagh-2009-bst
+    rule: named
+  burning_velocity_m_s:
+    value: 3.12
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

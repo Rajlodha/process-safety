@@ -1,0 +1,62 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: diethylene-glycol
+name: Diethylene glycol
+cas: 111-46-6
+formula: C4H10O3
+family: glycol
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- DEGlycol
+- DEG
+- Diethylene glycol
+- DIETHYLENE-GLYCOL
+thermo_key: 111-46-6
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 106.1204
+  tb_K: 518.65
+  tc_K: 750.0
+  pc_Pa: 4700000.0
+  omega: 0.5799
+flammability:
+  lfl_vol_pct:
+    value: 2.218
+    source: crowl-louvar-estimate
+    quality: computed
+    note: Crowl & Louvar estimate from stoichiometric concentration (LFL = 0.55 Cst, UFL = 3.5 Cst); no tabulated value in
+      the property library.
+    via: chemicals-1.5.2
+  ufl_vol_pct:
+    value: 14.113
+    source: crowl-louvar-estimate
+    quality: computed
+    note: Crowl & Louvar estimate from stoichiometric concentration (LFL = 0.55 Cst, UFL = 3.5 Cst); no tabulated value in
+      the property library.
+    via: chemicals-1.5.2
+  flash_point_C:
+    value: 133.4
+    source: serat-2017
+    quality: secondary
+    via: chemicals-1.5.2
+  lhv_MJ_kg:
+    value: 20.842
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+vce:
+  reactivity:
+    class: medium
+    source: cavanagh-2009-bst
+    rule: all-others-medium
+  burning_velocity_m_s: null
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

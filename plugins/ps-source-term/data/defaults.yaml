@@ -1,0 +1,20 @@
+# Default values applied when the case file does not give them. Every applied default is tagged
+# "default" in all outputs. Change here (under review) to set project / company standards.
+hole_mm: {value: [5, 25, 100], source: "Author default - representative small/medium/large holes (IOGP 434-01 style ranges)"}
+add_full_bore: {value: true, source: "Author default - full bore added when pipe_id_mm is given"}
+Cd_gas: {value: 0.85, source: "Author default - rounded-edge / irregular hole; sensitivity range 0.6-1.0"}
+Cd_two_phase: {value: 0.85, source: "Author default"}
+Cd_liquid: {value: 0.61, source: "Sharp-edged orifice, liquid (Crowl & Louvar)"}
+esd_s: {value: 30, source: "Author default - detection and isolation time"}
+bdv: {value: null, source: "Author default - no blowdown unless specified"}
+end_P_barg: {value: 0.5, source: "Author default - end of release"}
+end_rate_kg_s: {value: 0.1, source: "Author default - end of release"}
+end_t_max_s: {value: 3600, source: "Author default - maximum simulated duration"}
+representative: {value: [{from_s: 0, to_s: 20}], source: "Author default - average over the first 20 s (the skill asks the user before using it)"}
+output_interval_s: {value: 10, source: "Author default - time-series output every 10 s (events added exactly)"}
+liquid_model: {value: bernoulli, source: "Author default - non-flashing orifice for subcooled/saturated liquid (conservative)"}
+low_T_flag_C: {value: -29, source: "Author default - flag inventory temperature below typical carbon-steel MDMT"}
+location: {value: pipe, source: "Author default"}
+orientation: {value: horizontal, source: "Author default"}
+elevation_m: {value: 1.0, source: "Author default"}
+liquid_head_m: {value: 0.0, source: "Author default"}

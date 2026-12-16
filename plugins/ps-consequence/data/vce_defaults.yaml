@@ -1,0 +1,10 @@
+# VCE defaults (tagged 'default' in all outputs)
+ambient:
+  T_C: {value: 20.0, source: "Author default - ambient air temperature"}
+  RH_pct: {value: 70.0, source: "Author default"}
+  P_kPa: {value: 101.325, source: "Standard atmosphere"}
+methods: {value: [me, bst, tnt], source: "All three methods"}
+tnt:
+  yield_fraction: {value: 0.03, source: "TNT yield factor 3 % of the flammable mass combustion energy (typical 1-10 %)"}
+levels_kPa: {value: [7, 14, 21, 35, 70], source: "Common levels (about 1, 2, 3, 5, 10 psi)"}
+distances_m: {value: [25, 50, 100, 200, 400], source: "Author default - reporting distances from the source centre"}

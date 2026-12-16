@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component.schema.json",
+  "title": "Component registry entry (schema_version 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "cas",
+    "formula",
+    "family",
+    "flags",
+    "aliases",
+    "thermo_key",
+    "reference_constants"
+  ],
+  "$defs": {
+    "valueObj": {
+      "type": "object",
+      "required": [
+        "value",
+        "source"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "primary",
+            "secondary",
+            "computed"
+          ]
+        },
+        "via": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "source"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "aeglRow": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0
+      }
+    },
+    "probit": {
+      "type": "object",
+      "required": [
+        "id",
+        "a",
+        "b",
+        "n",
+        "c_unit",
+        "t_unit",
+        "status",
+        "default",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "a": {
+          "type": "number"
+        },
+        "b": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "n": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "c_unit": {
+          "enum": [
+            "mg/m3",
+            "ppm"
+          ]
+        },
+        "t_unit": {
+          "enum": [
+            "min",
+            "s"
+          ]
+        },
+        "status": {
+          "enum": [
+            "current",
+            "superseded",
+            "proposed",
+            "derived"
+          ]
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "cas": {
+      "type": "string",
+      "pattern": "^[0-9]{2,7}-[0-9]{2}-[0-9]$"
+    },
+    "formula": {
+      "type": "string"
+    },
+    "family": {
+      "enum": [
+        "alkane",
+        "alkene",
+        "aromatic",
+        "inert",
+        "oxidant",
+        "toxic_gas",
+        "hydrogen",
+        "alcohol",
+        "glycol",
+        "pseudo",
+        "naphthene",
+        "sulfur_compound",
+        "amine"
+      ]
+    },
+    "flags": {
+      "type": "object",
+      "required": [
+        "flammable",
+        "toxic",
+        "inert"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "flammable": {
+          "type": "boolean"
+        },
+        "toxic": {
+          "type": "boolean"
+        },
+        "inert": {
+          "type": "boolean"
+        }
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "thermo_key": {
+      "type": "string"
+    },
+    "reference_constants": {
+      "type": "object",
+      "required": [
+        "source",
+        "mw_g_mol",
+        "tb_K",
+        "tc_K",
+        "pc_Pa",
+        "omega"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "mw_g_mol": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tb_K": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tc_K": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pc_Pa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "omega": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "flammability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lfl_vol_pct": {
+          "$ref": "#/$defs/valueObj"
+        },
+        "ufl_vol_pct": {
+          "$ref": "#/$defs/valueObj"
+        },
+        "ait_C": {
+          "$ref": "#/$defs/valueObj"
+        },
+        "flash_point_C": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/valueObj"
+            }
+          ]
+        },
+        "flash_point_note": {
+          "type": "string"
+        },
+        "lhv_MJ_kg": {
+          "$ref": "#/$defs/valueObj"
+        }
+      }
+    },
+    "fire": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pool": {
+          "type": "object",
+          "required": [
+            "m_inf_kg_m2s",
+            "kbeta_per_m",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "m_inf_kg_m2s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "kbeta_per_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "status": {
+              "enum": [
+                "pending_source",
+                "sourced"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "toxicity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "idlh_ppm": {
+          "$ref": "#/$defs/valueObj"
+        },
+        "aegl_ppm": {
+          "type": "object",
+          "required": [
+            "status",
+            "source",
+            "durations_min",
+            "aegl1",
+            "aegl2",
+            "aegl3"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "final",
+                "interim",
+                "proposed"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "durations_min": {
+              "const": [
+                10,
+                30,
+                60,
+                240,
+                480
+              ]
+            },
+            "aegl1": {
+              "$ref": "#/$defs/aeglRow"
+            },
+            "aegl2": {
+              "$ref": "#/$defs/aeglRow"
+            },
+            "aegl3": {
+              "$ref": "#/$defs/aeglRow"
+            },
+            "note": {
+              "type": "string"
+            },
+            "lel_ppm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lel_markers": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aegl1",
+                "aegl2",
+                "aegl3"
+              ],
+              "properties": {
+                "aegl1": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  }
+                },
+                "aegl2": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  }
+                },
+                "aegl3": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  }
+                },
+                "key": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "probits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/probit"
+          }
+        },
+        "erpg_ppm": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "erpg_note": {
+          "type": "string"
+        },
+        "toxic_load_hse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "n",
+            "slot_dtl",
+            "slod_dtl",
+            "unit"
+          ],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "n": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "slot_dtl": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "slod_dtl": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "ppm^n.min"
+            },
+            "slot_basis": {
+              "type": "string"
+            },
+            "slod_basis": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "vce": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reactivity",
+        "burning_velocity_m_s"
+      ],
+      "properties": {
+        "reactivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "source",
+            "rule"
+          ],
+          "properties": {
+            "class": {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "rule": {
+              "enum": [
+                "named",
+                "all-others-medium"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "burning_velocity_m_s": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/valueObj"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

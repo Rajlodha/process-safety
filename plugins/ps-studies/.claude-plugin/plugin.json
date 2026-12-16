@@ -1,0 +1,20 @@
+{
+  "name": "ps-studies",
+  "version": "0.3.0",
+  "description": "Process safety studies for vessels: PSV fire case (API 521 / 520 / 526) and API 521 depressurisation check with BDV orifice sizing, fire (empirical or analytical with wall temperature and rupture) and flare radiation. HTML, Excel, PDF and JSON reports.",
+  "author": {
+    "name": "Rajlodha",
+    "url": "https://github.com/Rajlodha"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "process-safety",
+    "psv",
+    "fire-case",
+    "relief",
+    "depressurisation",
+    "flare",
+    "rupture"
+  ],
+  "repository": "https://github.com/Rajlodha/process-safety"
+}

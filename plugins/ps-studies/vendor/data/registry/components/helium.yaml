@@ -1,0 +1,23 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: helium
+name: Helium
+cas: 7440-59-7
+formula: He
+family: inert
+flags:
+  flammable: false
+  toxic: false
+  inert: true
+aliases:
+- He
+- Helium
+- Helium-4
+- HELIUM
+thermo_key: 7440-59-7
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 4.0026
+  tb_K: 4.224
+  tc_K: 5.195
+  pc_Pa: 228320.0
+  omega: -0.3836

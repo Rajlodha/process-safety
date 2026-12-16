@@ -1,0 +1,76 @@
+# Component registry entry. Edit under review only. Seeded from chemicals-1.5.2 + curated toxicity tables.
+id: propylene
+name: Propylene
+cas: 115-07-1
+formula: C3H6
+family: alkene
+flags:
+  flammable: true
+  toxic: false
+  inert: false
+aliases:
+- Propene
+- Propylene
+- C3=
+- C3H6
+- PROPYLENE
+thermo_key: 115-07-1
+reference_constants:
+  source: chemicals-1.5.2
+  mw_g_mol: 42.0797
+  tb_K: 225.531
+  tc_K: 364.211
+  pc_Pa: 4555000.0
+  omega: 0.146
+flammability:
+  lfl_vol_pct:
+    value: 2.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 2.4
+      source: nfpa497-2008
+  ufl_vol_pct:
+    value: 11.1
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 10.3
+      source: nfpa497-2008
+  ait_C:
+    value: 455.0
+    source: iec60079-20-1-2010
+    quality: primary
+    via: chemicals-1.5.2
+    alternatives:
+    - value: 460.0
+      source: nfpa497-2008
+  flash_point_C: null
+  lhv_MJ_kg:
+    value: 45.776
+    source: computed
+    quality: computed
+    method: Ideal-gas heats of formation, chemicals.combustion_data
+    via: chemicals-1.5.2
+  flash_point_note: Gas at 20 C; flash point not applicable.
+vce:
+  reactivity:
+    class: high
+    source: cavanagh-2009-bst
+    rule: named
+    note: High per Cavanagh et al. (2009); the TNO-based list in Melani et al. (ICHS 2009) names only propylene oxide as high,
+      so propylene would be medium there.
+  burning_velocity_m_s:
+    value: 0.52
+    source: dow-appendix-b
+    quality: secondary
+    note: Fundamental burning velocity at 25 C, 1 atm.
+fire:
+  pool:
+    m_inf_kg_m2s: null
+    kbeta_per_m: null
+    status: pending_source
+    note: Add Babrauskas large-pool data from a verified copy of SFPE Handbook / Fire Technology 1983. Until then the engine
+      derives m_inf from the Burgess correlation and flags it.

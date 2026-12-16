@@ -1,0 +1,21 @@
+# Defaults for psv-fire-case. Every value applied is listed in the report as "default".
+vessel:
+  head: {value: ellipsoidal_2to1, source: "common pressure-vessel head"}
+  elevation_m: {value: 0.0, source: "vessel bottom at grade (conservative: largest exposed area)"}
+fire:
+  drainage: {value: adequate, source: "API 521: adequate drainage and prompt fire fighting (43 200 F A^0.82)"}
+  height_limit_m: {value: 7.6, source: "API 521: wetted surface up to 7.6 m (25 ft) above grade"}
+  Tw_C: {value: 593.0, source: "API 521 unwetted-wall equation: recommended maximum wall temperature 593 C (1100 F) for carbon steel"}
+relief:
+  overpressure_pct: {value: 21.0, source: "API 521 / ASME: fire-case accumulation 21 % of MAWP"}
+  superimposed_back_pressure_barg: {value: 0.0, source: "atmospheric discharge / flare header at atmospheric pressure"}
+  built_up_back_pressure_barg: {value: 0.0, source: "user to confirm from outlet hydraulics (not computed)"}
+  valve_type: {value: conventional, source: "conventional spring-loaded PSV"}
+  Kd: {value: 0.975, source: "API 520 preliminary sizing, gas / vapour"}
+  rupture_disk: {value: false, source: "no rupture disk upstream (Kc = 1.0)"}
+  k_basis: {value: ideal, source: "ideal-gas Cp/Cv (API 520 usual practice); 'real' uses the PR isentropic exponent"}
+  min_latent_kJ_kg: {value: 115.0, source: "API 521: 115 kJ/kg (50 Btu/lb) minimum latent heat for multicomponent mixtures near critical"}
+  max_vaporised_fraction: {value: 0.9, source: "differential vaporisation followed until 90 % of the liquid (mole) has boiled off"}
+  hem_check: {value: true, source: "HEM direct-integration nozzle flux as a cross-check of the API 520 area"}
+ambient:
+  P_kPa: {value: 101.325, source: "standard atmosphere"}

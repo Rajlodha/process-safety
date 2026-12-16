@@ -13,7 +13,7 @@ Data flow: fluid.json -> source_term.json -> rainout.json -> consequence results
 ## Install
 Claude Code: `/plugin marketplace add Rajlodha/process-safety`, then `/plugin install ps-source-term@ps-skills` (and ps-consequence, ps-studies).
 
-In Claude Code: `/plugin marketplace add Rajlodha/process-safety` then install the plugins in the order above. In the Claude desktop app, zip a plugin folder and add it from plugin settings.
+Claude desktop app: zip a plugin folder (for example `plugins/ps-studies`) and add it from plugin settings.
 
 Python 3.11+ and `pip install -r plugins/ps-consequence/requirements.txt`.
 
